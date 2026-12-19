@@ -1,4 +1,4 @@
-const CACHE = 'saldo-cache-v2';
+const CACHE = 'saldo-cache-v4';
 
 const FILES = [
   './',
@@ -10,7 +10,9 @@ const FILES = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(FILES))
+    caches.open(CACHE).then(cache =>
+      cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))
+    )
   );
   self.skipWaiting();
 });
