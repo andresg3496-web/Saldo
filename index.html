@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="es">
 <head>
- <link rel="manifest" href="manifest.json">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111827">
@@ -11,11 +10,16 @@
 <title>SALDO</title>
 <style>
 :root{color-scheme:dark;--bg:#0A0A0A;--card:#141414;--text:#F5F5F5;--muted:#9CA3AF;--line:#292929;--accent:#22C55E;--green:#22C55E;--red:#EF4444}
+:root[data-theme=light]{color-scheme:light;--bg:#F4F5F7;--card:#FFFFFF;--text:#111827;--muted:#6B7280;--line:#E5E7EB;--green:#16A34A;--red:#DC2626}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,sans-serif}
 main{max-width:560px;margin:auto;padding:24px 18px 40px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
 .brand{font-size:27px;font-weight:850;letter-spacing:-1.5px}.brand span{color:#3b82f6}
-.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:8px 11px;border-radius:30px}
+.pill{font-size:12px;color:var(--muted);background:none;border:1px solid var(--line);padding:8px 11px;border-radius:30px}
+.tabs{display:flex;gap:6px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:15px}
+.tab{flex:0 0 auto;white-space:nowrap;padding:11px 16px;border-radius:12px;background:none;color:var(--muted);font-weight:700;font-size:14px}
+.tab.on{background:var(--accent);color:#0A0A0A}
+.tab.add{border:1px dashed var(--line)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:19px;margin-bottom:15px}
 .muted{color:var(--muted)}.balance{font-size:clamp(36px,10vw,50px);font-weight:800;letter-spacing:-2px;margin:5px 0 18px;overflow-wrap:anywhere}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);padding-top:15px}
@@ -25,12 +29,14 @@ button{font:inherit;cursor:pointer;border:0}
 .action{padding:15px 10px;border-radius:14px;font-weight:700;background:#22C55E;color:#0A0A0A}
 .action.out{background:var(--card);color:var(--text);border:1px solid var(--line)}
 h2{font-size:18px;margin:0 0 10px}
-form{display:none}.field{display:block;width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;margin:7px 0 14px}
+.field{display:block;width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;margin:7px 0 14px}
 .save{width:100%;padding:14px;border-radius:12px;background:#22C55E;color:#0A0A0A;font-weight:700}
 .entry{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
 .entry:last-child{border:0}.dot{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--bg);font-size:19px}
 .desc{flex:1;min-width:0}.desc strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.desc small{color:var(--muted)}
-.amount{font-weight:750;font-size:14px;white-space:nowrap}.delete{display:block;margin:4px 0 0 auto;background:none;color:var(--muted);font-size:11px;text-decoration:underline}
+.amount{font-weight:750;font-size:14px;white-space:nowrap;text-align:right}
+.tools{display:flex;gap:12px;justify-content:flex-end;margin-top:4px}
+.tools button{background:none;color:var(--muted);font-size:11px;text-decoration:underline;padding:0}
 .empty{text-align:center;padding:25px 5px;color:var(--muted);font-size:14px}
 .footer{display:flex;justify-content:space-between;gap:10px;margin:15px 2px;font-size:12px;color:var(--muted)}
 .link{background:none;color:var(--muted);text-decoration:underline;padding:0}
@@ -39,16 +45,17 @@ form{display:none}.field{display:block;width:100%;padding:13px;border:1px solid 
 </head>
 <body>
 <main>
-<header><div><div class="muted" style="font-size:11px;font-weight:700;letter-spacing:1.5px">TU DINERO, SIN COMPLICACIONES</div><div class="brand">SALDO<span>.</span></div></div><button class="theme-toggle" id="themeToggle" type="button">◐ Auto</button></header>
+<header><div><div class="muted" style="font-size:11px;font-weight:700;letter-spacing:1.5px">TU DINERO, SIN COMPLICACIONES</div><div class="brand">SALDO<span>.</span></div></div><button class="pill" id="themeToggle" type="button">◐ Auto</button></header>
+<nav class="tabs" id="tabs"></nav>
 <section class="card">
-<div class="muted">Dinero disponible</div><div class="balance" id="balance">$0.00</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-weight:700;overflow-wrap:anywhere" id="pname"></div><div class="tools" style="margin:0"><button id="rename" type="button">Renombrar</button><button id="delProject" type="button">Eliminar proyecto</button></div></div><div class="muted" style="font-size:13px">Dinero disponible</div><div class="balance" id="balance">$0.00</div>
 <div class="metrics"><div><div class="muted" style="font-size:13px">↗ Ingresos</div><div class="metric green" id="income">$0.00</div></div><div><div class="muted" style="font-size:13px">↘ Egresos</div><div class="metric red" id="expense">$0.00</div></div></div>
 </section>
 <div class="actions"><button class="action" id="incomeBtn">＋ Ingreso</button><button class="action out" id="expenseBtn">－ Egreso</button></div>
 <section class="card" id="formCard" hidden>
-<h2 id="formTitle">Nuevo movimiento</h2>
-<form id="movementForm" style="display:block">
-<input type="hidden" id="type">
+<h2 id="formTitle">Añadir movimiento</h2>
+<form id="movementForm">
+<label>Tipo<select class="field" id="type"><option value="income">Ingreso</option><option value="expense">Egreso</option></select></label>
 <label>Cantidad ($)<input class="field" id="amountInput" type="number" min=".01" step=".01" placeholder="0.00" required></label>
 <label>Concepto (opcional)<input class="field" id="description" maxlength="70" placeholder="Ej. salario, comida, transporte"></label>
 <label>Fecha<input class="field" id="dateInput" type="date" required></label>
@@ -58,63 +65,72 @@ form{display:none}.field{display:block;width:100%;padding:13px;border:1px solid 
 </section>
 <section class="card"><h2>Movimientos <span class="muted" style="font-size:12px;font-weight:400" id="count">0 registros</span></h2><div id="entries"></div><div class="empty" id="empty">📒<br><strong style="color:var(--text)">Todavía no hay movimientos</strong><br>Registra tu primer ingreso o egreso.</div></section>
 <div class="footer"><button class="link" id="export">Exportar CSV</button><button class="link" id="clear">Borrar historial</button></div>
-<div id="notice">Tus datos se guardan en este dispositivo.</div>
+<div id="notice">Tus datos se guardan en este dispositivo, separados por proyecto.</div>
 </main>
 <script>
-const KEY='saldo_movements_v1';let rows=[];try{rows=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(rows))rows=[]}catch(e){rows=[]}
+// Proyectos 1 y 2 conservan sus claves de siempre: no se pierde ningún movimiento.
+const LIST='saldo_projects_v1',ACTIVE='saldo_active_project';
 const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD'}).format(n);
 const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(rows));$('notice').textContent='Cambios guardados en este dispositivo.'}catch(e){$('notice').textContent='No se pudo guardar. Exporta una copia.'}}
+function load(k){let raw=null;try{raw=localStorage.getItem(k);let a=JSON.parse(raw||'[]');if(Array.isArray(a))return a}catch(e){}
+ if(raw){try{localStorage.setItem(k+'_backup',raw)}catch(e){}}return[]}
+let projects;try{projects=JSON.parse(localStorage.getItem(LIST));if(!Array.isArray(projects)||!projects.length)throw 0}catch(e){projects=[{id:1,name:'SALDO Proyecto 1',key:'saldo_movements_v1'},{id:2,name:'SALDO Proyecto 2',key:'saldo_p2_movements_v1'}]}
+const data={};projects.forEach(p=>data[p.id]=load(p.key));
+let cur=Number(localStorage.getItem(ACTIVE)),editing=null;
+if(!projects.some(p=>p.id===cur))cur=projects[0].id;
+const P=()=>projects.find(p=>p.id===cur);
+function saveList(){try{localStorage.setItem(LIST,JSON.stringify(projects))}catch(e){}}
+function renderTabs(){const t=$('tabs');t.replaceChildren();
+ projects.forEach(p=>{let b=document.createElement('button');b.className='tab'+(p.id===cur?' on':'');b.textContent=p.name.replace(/^SALDO\s+/,'');b.onclick=()=>setProject(p.id);t.append(b)});
+ let a=document.createElement('button');a.className='tab add';a.textContent='＋ Nuevo';a.onclick=addProject;t.append(a);
+ let on=t.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
+function addProject(){let name=(prompt('Nombre del nuevo proyecto:','Proyecto '+(projects.length+1))||'').trim().slice(0,30);if(!name)return;
+ let id=Date.now();projects.push({id,name,key:'saldo_p'+id+'_movements_v1'});data[id]=[];saveList();setProject(id)}
+function renameProject(){let name=(prompt('Nuevo nombre:',P().name)||'').trim().slice(0,30);if(!name)return;P().name=name;saveList();render()}
+function deleteProject(){if(projects.length<2){alert('Debe quedar al menos un proyecto.');return}
+ if(!confirm('¿Eliminar "'+P().name+'" y sus '+data[cur].length+' movimientos? No se puede deshacer. Exporta el CSV antes si quieres una copia.'))return;
+ try{localStorage.removeItem(P().key)}catch(e){}
+ projects=projects.filter(p=>p.id!==cur);delete data[cur];saveList();setProject(projects[0].id)}
+function save(){try{localStorage.setItem(P().key,JSON.stringify(data[cur]));$('notice').textContent='Cambios guardados en este dispositivo.'}catch(e){$('notice').textContent='No se pudo guardar. Exporta una copia.'}}
 function render(){
+ const rows=data[cur];
  let inc=rows.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),out=rows.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
+ $('pname').textContent=P().name;renderTabs();
  $('balance').textContent=money(inc-out);$('income').textContent=money(inc);$('expense').textContent=money(out);$('count').textContent=rows.length+' registros';
  $('entries').replaceChildren();$('empty').hidden=rows.length>0;
  [...rows].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).forEach(x=>{
   let el=document.createElement('div');el.className='entry';let dot=document.createElement('div');dot.className='dot';dot.textContent=x.type==='income'?'↗':'↘';
   let desc=document.createElement('div');desc.className='desc';let strong=document.createElement('strong');strong.textContent=x.description||(x.type==='income'?'Ingreso':'Egreso');let small=document.createElement('small');small.textContent=x.date;desc.append(strong,small);
-  let right=document.createElement('div');let amt=document.createElement('div');amt.className='amount '+(x.type==='income'?'green':'red');amt.textContent=(x.type==='income'?'+':'−')+money(x.amount);let del=document.createElement('button');del.className='delete';del.textContent='Eliminar';del.onclick=()=>{if(confirm('¿Eliminar este movimiento?')){rows=rows.filter(y=>y.id!==x.id);save();render()}};right.append(amt,del);el.append(dot,desc,right);$('entries').append(el)
+  let right=document.createElement('div');let amt=document.createElement('div');amt.className='amount '+(x.type==='income'?'green':'red');amt.textContent=(x.type==='income'?'+':'−')+money(x.amount);
+  let tools=document.createElement('div');tools.className='tools';
+  let ed=document.createElement('button');ed.textContent='Editar';ed.onclick=()=>openForm(x.type,x);
+  let del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>{if(confirm('¿Eliminar este movimiento?')){data[cur]=data[cur].filter(y=>y.id!==x.id);if(editing===x){editing=null;$('formCard').hidden=true}save();render()}};
+  tools.append(ed,del);right.append(amt,tools);el.append(dot,desc,right);$('entries').append(el)
  })
 }
-function open(type){$('type').value=type;$('formTitle').textContent=type==='income'?'Añadir ingreso':'Añadir egreso';$('dateInput').value=today();$('amountInput').value='';$('description').value='';$('formCard').hidden=false;$('amountInput').focus()}
-$('incomeBtn').onclick=()=>open('income');$('expenseBtn').onclick=()=>open('expense');$('cancel').onclick=()=>$('formCard').hidden=true;
-$('movementForm').onsubmit=e=>{e.preventDefault();let amount=Number($('amountInput').value);if(!Number.isFinite(amount)||amount<=0)return;rows.push({id:Date.now()+Math.random(),type:$('type').value,amount:Math.round(amount*100)/100,description:$('description').value.trim(),date:$('dateInput').value});save();render();$('formCard').hidden=true};
-$('clear').onclick=()=>{if(rows.length&&confirm('¿Borrar todos los movimientos? No se puede deshacer.')){rows=[];save();render()}};
-$('export').onclick=()=>{let data=[['Fecha','Tipo','Concepto','Cantidad'],...rows.map(x=>[x.date,x.type==='income'?'Ingreso':'Egreso',x.description,x.amount])];let csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='saldo-movimientos.csv';a.click();URL.revokeObjectURL(u)};
-const themeButton = $('themeToggle');
-const themeKey = 'saldo_theme_preference';
-const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-
-let themeMode = localStorage.getItem(themeKey) || 'auto';
-
-if (!['auto', 'light', 'dark'].includes(themeMode)) {
-  themeMode = 'auto';
+function openForm(type,x){editing=x||null;$('type').value=x?x.type:type;$('formTitle').textContent=x?'Editar movimiento':'Añadir movimiento';$('amountInput').value=x?x.amount:'';$('description').value=x?(x.description||''):'';$('dateInput').value=x?x.date:today();$('formCard').hidden=false;$('formCard').scrollIntoView({behavior:'smooth',block:'center'});$('amountInput').focus()}
+function closeForm(){editing=null;$('formCard').hidden=true}
+function setProject(n){cur=n;try{localStorage.setItem(ACTIVE,String(n))}catch(e){}closeForm();render()}
+$('rename').onclick=renameProject;$('delProject').onclick=deleteProject;
+$('incomeBtn').onclick=()=>openForm('income');$('expenseBtn').onclick=()=>openForm('expense');$('cancel').onclick=closeForm;
+$('movementForm').onsubmit=e=>{e.preventDefault();let amount=Number($('amountInput').value);if(!Number.isFinite(amount)||amount<=0)return;
+ let v={type:$('type').value,amount:Math.round(amount*100)/100,description:$('description').value.trim(),date:$('dateInput').value};
+ if(editing)Object.assign(editing,v);else data[cur].push({id:Date.now()+Math.random(),...v});
+ closeForm();save();render()};
+$('clear').onclick=()=>{if(data[cur].length&&confirm('¿Borrar todos los movimientos de '+P().name+'? No se puede deshacer.')){data[cur]=[];closeForm();save();render()}};
+$('export').onclick=()=>{let data2=[['Fecha','Tipo','Concepto','Cantidad'],...data[cur].map(x=>[x.date,x.type==='income'?'Ingreso':'Egreso',x.description,x.amount])];let csv=data2.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='saldo-'+P().name.replace(/[^\w-]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(u)};
+// Tema claro / oscuro / automático
+const themeButton=$('themeToggle'),themeKey='saldo_theme_preference',systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+let themeMode=localStorage.getItem(themeKey)||'auto';
+if(!['auto','light','dark'].includes(themeMode))themeMode='auto';
+function updateTheme(){
+ const dark=themeMode==='dark'||(themeMode==='auto'&&systemTheme.matches);
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ themeButton.textContent=themeMode==='auto'?'◐ Auto':themeMode==='light'?'☀ Claro':'☾ Oscuro';
 }
-
-function updateTheme() {
-  const dark = themeMode === 'dark' ||
-    (themeMode === 'auto' && systemTheme.matches);
-
-  document.documentElement.dataset.theme =
-    dark ? 'dark' : 'light';
-
-  themeButton.textContent =
-    themeMode === 'auto' ? '◐ Auto' :
-    themeMode === 'light' ? '☀ Claro' : '☾ Oscuro';
-}
-
-themeButton.onclick = () => {
-  themeMode =
-    themeMode === 'auto' ? 'light' :
-    themeMode === 'light' ? 'dark' : 'auto';
-
-  localStorage.setItem(themeKey, themeMode);
-  updateTheme();
-};
-
-systemTheme.addEventListener('change', () => {
-  if (themeMode === 'auto') updateTheme();
-});
-
-updateTheme();render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+themeButton.onclick=()=>{themeMode=themeMode==='auto'?'light':themeMode==='light'?'dark':'auto';localStorage.setItem(themeKey,themeMode);updateTheme()};
+systemTheme.addEventListener('change',()=>{if(themeMode==='auto')updateTheme()});
+updateTheme();render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
