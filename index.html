@@ -7,7 +7,7 @@
 <meta name="description" content="Control simple y acumulativo de ingresos y egresos.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
-<title>SALDO</title>
+<title>AllExpens</title>
 <style>
 :root{color-scheme:dark;--bg:#0A0A0A;--card:#141414;--text:#F5F5F5;--muted:#9CA3AF;--line:#292929;--accent:#22C55E;--green:#22C55E;--red:#EF4444}
 :root[data-theme=light]{color-scheme:light;--bg:#F4F5F7;--card:#FFFFFF;--text:#111827;--muted:#6B7280;--line:#E5E7EB;--green:#16A34A;--red:#DC2626}
@@ -45,7 +45,7 @@ h2{font-size:18px;margin:0 0 10px}
 </head>
 <body>
 <main>
-<header><div><div class="muted" style="font-size:11px;font-weight:700;letter-spacing:1.5px">TU DINERO, SIN COMPLICACIONES</div><div class="brand">SALDO<span>.</span></div></div><button class="pill" id="themeToggle" type="button">◐ Auto</button></header>
+<header><div><div class="muted" style="font-size:11px;font-weight:700;letter-spacing:1.5px">TU DINERO, SIN COMPLICACIONES</div><div class="brand">AllExpens<span>.</span></div></div><button class="pill" id="themeToggle" type="button">◐ Auto</button></header>
 <nav class="tabs" id="tabs"></nav>
 <section class="card">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-weight:700;overflow-wrap:anywhere" id="pname"></div><div class="tools" style="margin:0"><button id="rename" type="button">Renombrar</button><button id="delProject" type="button">Eliminar proyecto</button></div></div><div class="muted" style="font-size:13px">Dinero disponible</div><div class="balance" id="balance">$0.00</div>
@@ -74,7 +74,7 @@ const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat('es-EC',{
 const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 function load(k){let raw=null;try{raw=localStorage.getItem(k);let a=JSON.parse(raw||'[]');if(Array.isArray(a))return a}catch(e){}
  if(raw){try{localStorage.setItem(k+'_backup',raw)}catch(e){}}return[]}
-let projects;try{projects=JSON.parse(localStorage.getItem(LIST));if(!Array.isArray(projects)||!projects.length)throw 0}catch(e){projects=[{id:1,name:'SALDO Proyecto 1',key:'saldo_movements_v1'},{id:2,name:'SALDO Proyecto 2',key:'saldo_p2_movements_v1'}]}
+let projects;try{projects=JSON.parse(localStorage.getItem(LIST));if(!Array.isArray(projects)||!projects.length)throw 0}catch(e){projects=[{id:1,name:'Proyecto 1',key:'saldo_movements_v1'},{id:2,name:'Proyecto 2',key:'saldo_p2_movements_v1'}]}
 const data={};projects.forEach(p=>data[p.id]=load(p.key));
 let cur=Number(localStorage.getItem(ACTIVE)),editing=null;
 if(!projects.some(p=>p.id===cur))cur=projects[0].id;
@@ -118,7 +118,7 @@ $('movementForm').onsubmit=e=>{e.preventDefault();let amount=Number($('amountInp
  if(editing)Object.assign(editing,v);else data[cur].push({id:Date.now()+Math.random(),...v});
  closeForm();save();render()};
 $('clear').onclick=()=>{if(data[cur].length&&confirm('¿Borrar todos los movimientos de '+P().name+'? No se puede deshacer.')){data[cur]=[];closeForm();save();render()}};
-$('export').onclick=()=>{let data2=[['Fecha','Tipo','Concepto','Cantidad'],...data[cur].map(x=>[x.date,x.type==='income'?'Ingreso':'Egreso',x.description,x.amount])];let csv=data2.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='saldo-'+P().name.replace(/[^\w-]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(u)};
+$('export').onclick=()=>{let data2=[['Fecha','Tipo','Concepto','Cantidad'],...data[cur].map(x=>[x.date,x.type==='income'?'Ingreso':'Egreso',x.description,x.amount])];let csv=data2.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='allexpens-'+P().name.replace(/[^\w-]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(u)};
 // Tema claro / oscuro / automático
 const themeButton=$('themeToggle'),themeKey='saldo_theme_preference',systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
 let themeMode=localStorage.getItem(themeKey)||'auto';
