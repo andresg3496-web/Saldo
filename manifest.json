@@ -1,8 +1,7 @@
-
 {
   "id": "./",
-  "name": "SALDO - Control de dinero",
-  "short_name": "SALDO",
+  "name": "AllExpens - Control de dinero",
+  "short_name": "AllExpens",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
