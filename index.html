@@ -45,15 +45,20 @@ h2{font-size:18px;margin:0 0 10px}
 .link{background:none;color:var(--muted);text-decoration:underline;padding:0}
 .dots{position:relative;flex:none}.dotbtn{background:none;color:var(--muted);font-size:22px;line-height:1;padding:2px 10px;border-radius:10px}
 .menu{display:none;position:absolute;right:0;top:100%;z-index:5;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.menu.open{display:block}.menu button{display:block;width:100%;text-align:left;background:none;color:var(--text);padding:12px;border-radius:10px;font-size:14px}
-.menu button:active{background:var(--bg)}.menu .danger{color:var(--red)}
+.menu.open{display:block}.menu>button{display:block;width:100%;text-align:left;background:none;color:var(--text);padding:12px;border-radius:10px;font-size:14px}
+.menu>button:active{background:var(--bg)}.menu .danger{color:var(--red)}
 #more{display:none;margin:12px auto 0;font-size:13px}
 #notice{font-size:12px;color:var(--muted);text-align:center;margin-top:15px}
 </style>
 </head>
 <body>
 <main>
-<header><div class="brand"><span>All</span>Expens</div><button class="pill" id="themeToggle" type="button">◐ Auto</button></header>
+<header><div class="brand"><span>All</span>Expens</div><div class="dots"><button class="dotbtn" id="gearBtn" type="button" aria-label="Ajustes" style="font-size:26px">⚙&#xFE0E;</button><div class="menu" id="gMenu" style="min-width:240px;padding:14px">
+<div class="muted" style="font-size:12px;font-weight:700;margin-bottom:8px">Tema</div>
+<div class="seg" id="themeSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Oscuro</button></div>
+<div class="muted" style="font-size:12px;font-weight:700;margin-bottom:8px">Idioma</div>
+<div class="seg" id="langSeg" style="margin:0"><button type="button" data-v="es">Español</button><button type="button" data-v="en">English</button></div>
+</div></div></header>
 <nav class="tabs" id="tabs"></nav>
 <section class="card">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-weight:700;overflow-wrap:anywhere" id="pname"></div><div class="dots"><button class="dotbtn" id="pMenuBtn" type="button" aria-label="Opciones del proyecto">⋮</button><div class="menu" id="pMenu"><button id="rename" type="button">Renombrar</button><button id="delProject" type="button" class="danger">Eliminar proyecto</button></div></div></div><div class="muted" style="font-size:13px">Dinero disponible</div><div class="balance" id="balance">$0.00</div>
@@ -88,7 +93,36 @@ h2{font-size:18px;margin:0 0 10px}
 <script>
 // Proyectos 1 y 2 conservan sus claves de siempre: no se pierde ningún movimiento.
 const LIST='saldo_projects_v1',ACTIVE='saldo_active_project';
-const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD'}).format(n);
+const LANGKEY='saldo_lang';let lang=localStorage.getItem(LANGKEY)==='en'?'en':'es';
+const LOC=()=>lang==='en'?'en-US':'es-EC';
+const EN={'Dinero disponible':'Available money','↗ Ingresos':'↗ Income','↘ Egresos':'↘ Expenses','＋ Ingreso':'＋ Income','－ Egreso':'－ Expense',
+'Añadir movimiento':'Add transaction','Editar movimiento':'Edit transaction','Tipo':'Type','Ingreso':'Income','Egreso':'Expense','Cantidad ($)':'Amount ($)','Concepto (opcional)':'Description (optional)',
+'Ej. salario, comida, transporte':'E.g. salary, food, transport','Fecha':'Date','Concepto':'Description','Cantidad':'Amount','Guardar movimiento':'Save transaction','Cancelar':'Cancel',
+'Movimientos':'Transactions','{0} registros':'{0} records','Todavía no hay movimientos':'No transactions yet','Registra tu primer ingreso o egreso.':'Record your first income or expense.',
+'Editar':'Edit','Eliminar':'Delete','Ver más ({0})':'Show more ({0})','Ver menos':'Show less','Medidor de gasto':'Spending meter','Hoy':'Today','Semana':'Week','Mes':'Month',
+'GASTO BAJO':'LOW SPENDING','GASTO MEDIO':'MEDIUM SPENDING','GASTO ALTO':'HIGH SPENDING','SIN GASTOS':'NO SPENDING','hoy':'today','esta semana':'this week','este mes':'this month',
+'No has gastado nada {0}.':"You haven't spent anything {0}.",'Gastaste el {0}% de tu dinero disponible {1}.':'You spent {0}% of your available money {1}.','Gastaste sin tener dinero disponible {0}.':'You spent with no available money {0}.',
+'{0} de {1}':'{0} of {1}','Reiniciado el {0}':'Reset on {0}','Medidor apagado. Toca ⋮ y elige Encender medidor.':'Meter is off. Tap ⋮ and choose Turn on meter.',
+'Apagar medidor':'Turn off meter','Encender medidor':'Turn on meter','Reiniciar medidor':'Reset meter',
+'¿Reiniciar el medidor? Empezará a medir desde ahora y no contará los gastos anteriores. Tus movimientos no se borran.':'Reset the meter? It will start measuring from now and ignore earlier expenses. Your transactions are not deleted.',
+'Renombrar':'Rename','Eliminar proyecto':'Delete project','Descargar copia de seguridad':'Download backup','Restaurar copia':'Restore backup','Exportar CSV':'Export CSV','Borrar historial':'Clear history',
+'Tus datos se guardan en este dispositivo, separados por proyecto.':'Your data is saved on this device, separated by project.','Cambios guardados en este dispositivo.':'Changes saved on this device.','No se pudo guardar. Exporta una copia.':'Could not save. Export a copy.',
+'＋ Nuevo':'＋ New','Nombre del nuevo proyecto:':'New project name:','Proyecto {0}':'Project {0}','Nuevo nombre:':'New name:','Debe quedar al menos un proyecto.':'At least one project must remain.',
+'¿Eliminar "{0}" y sus {1} movimientos? No se puede deshacer. Exporta el CSV antes si quieres una copia.':'Delete "{0}" and its {1} transactions? This cannot be undone. Export the CSV first if you want a copy.',
+'Copia descargada. Revisa tu carpeta Descargas.':'Backup downloaded. Check your Downloads folder.',
+'Restaurar reemplazará tus proyectos actuales ({0} movimientos) por los de la copia ({1} proyectos, {2} movimientos). ¿Continuar?':'Restoring will replace your current projects ({0} transactions) with those in the backup ({1} projects, {2} transactions). Continue?',
+'Copia restaurada: {0} proyectos y {1} movimientos.':'Backup restored: {0} projects and {1} transactions.','No se pudo restaurar. Revisa que sea un archivo de copia de AllExpens.':'Could not restore. Make sure it is an AllExpens backup file.',
+'¿Eliminar este movimiento?':'Delete this transaction?','¿Borrar todos los movimientos de {0}? No se puede deshacer.':'Delete all transactions of {0}? This cannot be undone.',
+'Tema':'Theme','Idioma':'Language','Claro':'Light','Oscuro':'Dark'};
+const t=(s,...a)=>{let r=lang==='en'&&EN[s]||s;a.forEach((v,i)=>{r=r.replace('{'+i+'}',()=>v)});return r};
+const SN=[],PH=[];
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(k&&EN[k])SN.push([n,k,n.nodeValue.match(/^\s*/)[0],n.nodeValue.match(/\s*$/)[0]])}
+ document.querySelectorAll('[placeholder]').forEach(e=>PH.push([e,e.getAttribute('placeholder')]))}
+function applyLang(){document.documentElement.lang=lang;SN.forEach(([n,k,a,b])=>{n.nodeValue=a+t(k)+b});PH.forEach(([e,k])=>e.setAttribute('placeholder',t(k)));
+ $('notice').textContent=t('Tus datos se guardan en este dispositivo, separados por proyecto.');$('formTitle').textContent=t(editing?'Editar movimiento':'Añadir movimiento');
+ document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===lang));render()}
+function setLang(l){lang=l;try{localStorage.setItem(LANGKEY,l)}catch(e){}applyLang()}
+const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat(LOC(),{style:'currency',currency:'USD'}).format(n);
 const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 function load(k){let raw=null;try{raw=localStorage.getItem(k);let a=JSON.parse(raw||'[]');if(Array.isArray(a))return a}catch(e){}
  if(raw){try{localStorage.setItem(k+'_backup',raw)}catch(e){}}return[]}
@@ -112,62 +146,62 @@ function calc(rows,s,t,days,rs){let before=0,inc=0,out=0;rs=rs&&rs.date>=s?rs:nu
  rows.forEach(x=>{if(x.date<s||(rs&&(x.date<rs.date||(x.date===rs.date&&x.id<=rs.ts))))before+=x.type==='income'?x.amount:-x.amount;else if(x.date<=t){if(x.type==='income')inc+=x.amount;else out+=x.amount}});
  const base=before+inc,lim=LIMITS.map(v=>v*days/30),pct=base>0?out/base*100:(out>0?100:0);
  return{base,out,pct,lvl:out===0||pct<=lim[0]?'green':pct<=lim[1]?'yellow':'red'}}
-function meter(){const ms=MS();$('meterBody').hidden=!ms.on;$('meterOff').hidden=ms.on;$('mToggle').textContent=ms.on?'Apagar medidor':'Encender medidor';if(!ms.on)return;
+function meter(){const ms=MS();$('meterBody').hidden=!ms.on;$('meterOff').hidden=ms.on;$('mToggle').textContent=t(ms.on?'Apagar medidor':'Encender medidor');if(!ms.on)return;
  const r=calc(data[cur],startOf(per),today(),DAYS[per],ms.reset),[name,color]=LVL[r.lvl];
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.p===per));
  $('barFill').style.width=Math.min(r.pct,100)+'%';$('barFill').style.background=color;
- $('meterLvl').textContent=r.out===0?'SIN GASTOS':name;$('meterLvl').style.color=r.out===0?'var(--muted)':color;
- $('meterText').textContent=r.out===0?'No has gastado nada '+LABEL[per]+'.':r.base>0?'Gastaste el '+r.pct.toLocaleString('es-EC',{maximumFractionDigits:1})+'% de tu dinero disponible '+LABEL[per]+'.':'Gastaste sin tener dinero disponible '+LABEL[per]+'.';
- $('meterSub').textContent=[r.out===0?'':money(r.out)+' de '+money(Math.max(r.base,0)),ms.reset&&ms.reset.date>=startOf(per)?'Reiniciado el '+ms.reset.date:''].filter(Boolean).join(' · ')}
+ $('meterLvl').textContent=r.out===0?t('SIN GASTOS'):t(name);$('meterLvl').style.color=r.out===0?'var(--muted)':color;
+ $('meterText').textContent=r.out===0?t('No has gastado nada {0}.',t(LABEL[per])):r.base>0?t('Gastaste el {0}% de tu dinero disponible {1}.',r.pct.toLocaleString(LOC(),{maximumFractionDigits:1}),t(LABEL[per])):t('Gastaste sin tener dinero disponible {0}.',t(LABEL[per]));
+ $('meterSub').textContent=[r.out===0?'':t('{0} de {1}',money(r.out),money(Math.max(r.base,0))),ms.reset&&ms.reset.date>=startOf(per)?t('Reiniciado el {0}',ms.reset.date):''].filter(Boolean).join(' · ')}
 function saveList(){try{localStorage.setItem(LIST,JSON.stringify(projects))}catch(e){}}
 function renderTabs(){const t=$('tabs');t.replaceChildren();
  projects.forEach(p=>{let b=document.createElement('button');b.className='tab'+(p.id===cur?' on':'');b.textContent=p.name.replace(/^SALDO\s+/,'');b.onclick=()=>setProject(p.id);t.append(b)});
- let a=document.createElement('button');a.className='tab add';a.textContent='＋ Nuevo';a.onclick=addProject;t.append(a);
+ let a=document.createElement('button');a.className='tab add';a.textContent=t('＋ Nuevo');a.onclick=addProject;t.append(a);
  let on=t.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
-function addProject(){let name=(prompt('Nombre del nuevo proyecto:','Proyecto '+(projects.length+1))||'').trim().slice(0,30);if(!name)return;
+function addProject(){let name=(prompt(t('Nombre del nuevo proyecto:'),t('Proyecto {0}',projects.length+1))||'').trim().slice(0,30);if(!name)return;
  let id=Date.now();projects.push({id,name,key:'saldo_p'+id+'_movements_v1'});data[id]=[];saveList();setProject(id)}
-function renameProject(){let name=(prompt('Nuevo nombre:',P().name)||'').trim().slice(0,30);if(!name)return;P().name=name;saveList();render()}
-function deleteProject(){if(projects.length<2){alert('Debe quedar al menos un proyecto.');return}
- if(!confirm('¿Eliminar "'+P().name+'" y sus '+data[cur].length+' movimientos? No se puede deshacer. Exporta el CSV antes si quieres una copia.'))return;
+function renameProject(){let name=(prompt(t('Nuevo nombre:'),P().name)||'').trim().slice(0,30);if(!name)return;P().name=name;saveList();render()}
+function deleteProject(){if(projects.length<2){alert(t('Debe quedar al menos un proyecto.'));return}
+ if(!confirm(t('¿Eliminar "{0}" y sus {1} movimientos? No se puede deshacer. Exporta el CSV antes si quieres una copia.',P().name,data[cur].length)))return;
  try{localStorage.removeItem(P().key)}catch(e){}
  delete mset[cur];saveMS();projects=projects.filter(p=>p.id!==cur);delete data[cur];saveList();setProject(projects[0].id)}
 function backup(){const out={app:'AllExpens',version:1,exported:new Date().toISOString(),projects:projects.map(p=>({id:p.id,name:p.name,rows:data[p.id]}))};
  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.href=u;a.download='allexpens-copia-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
- $('notice').textContent='Copia descargada. Revisa tu carpeta Descargas.'}
+ $('notice').textContent=t('Copia descargada. Revisa tu carpeta Descargas.')}
 function restore(file){const r=new FileReader();r.onload=()=>{try{
   const b=JSON.parse(r.result);if(!b||b.app!=='AllExpens'||!Array.isArray(b.projects))throw 0;
   const ok=x=>x&&(x.type==='income'||x.type==='expense')&&Number.isFinite(x.amount)&&x.amount>0&&Number.isFinite(x.id)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date);
   const list=b.projects.filter(p=>p&&Number.isFinite(p.id)&&typeof p.name==='string'&&Array.isArray(p.rows)).map(p=>({id:p.id,name:p.name.slice(0,30)||'Proyecto',rows:p.rows.filter(ok).map(x=>({id:x.id,type:x.type,amount:x.amount,description:String(x.description||'').slice(0,70),date:x.date}))}));
   if(!list.length)throw 0;
   const n=list.reduce((a,p)=>a+p.rows.length,0),now=Object.values(data).reduce((a,v)=>a+v.length,0);
-  if(!confirm('Restaurar reemplazará tus proyectos actuales ('+now+' movimientos) por los de la copia ('+list.length+' proyectos, '+n+' movimientos). ¿Continuar?'))return;
+  if(!confirm(t('Restaurar reemplazará tus proyectos actuales ({0} movimientos) por los de la copia ({1} proyectos, {2} movimientos). ¿Continuar?',now,list.length,n)))return;
   try{localStorage.setItem('saldo_pre_restore',JSON.stringify({projects,data}))}catch(e){}
   Object.keys(data).forEach(k=>delete data[k]);
   projects=list.map(p=>({id:p.id,name:p.name,key:p.id===1?'saldo_movements_v1':'saldo_p'+p.id+'_movements_v1'}));
   projects.forEach((p,i)=>{data[p.id]=list[i].rows;localStorage.setItem(p.key,JSON.stringify(list[i].rows))});
-  saveList();setProject(projects[0].id);alert('Copia restaurada: '+list.length+' proyectos y '+n+' movimientos.')
- }catch(e){alert('No se pudo restaurar. Revisa que sea un archivo de copia de AllExpens.')}};
+  saveList();setProject(projects[0].id);alert(t('Copia restaurada: {0} proyectos y {1} movimientos.',list.length,n))
+ }catch(e){alert(t('No se pudo restaurar. Revisa que sea un archivo de copia de AllExpens.'))}};
  r.readAsText(file)}
-function save(){try{localStorage.setItem(P().key,JSON.stringify(data[cur]));$('notice').textContent='Cambios guardados en este dispositivo.'}catch(e){$('notice').textContent='No se pudo guardar. Exporta una copia.'}}
+function save(){try{localStorage.setItem(P().key,JSON.stringify(data[cur]));$('notice').textContent=t('Cambios guardados en este dispositivo.')}catch(e){$('notice').textContent=t('No se pudo guardar. Exporta una copia.')}}
 function render(){
  const rows=data[cur];
  let inc=rows.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),out=rows.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
  $('pname').textContent=P().name;renderTabs();
- $('balance').textContent=money(inc-out);$('income').textContent=money(inc);$('expense').textContent=money(out);$('count').textContent=rows.length+' registros';
+ $('balance').textContent=money(inc-out);$('income').textContent=money(inc);$('expense').textContent=money(out);$('count').textContent=t('{0} registros',rows.length);
  meter();$('entries').replaceChildren();$('empty').hidden=rows.length>0;
  const sorted=[...rows].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id),shown=expanded?sorted:sorted.slice(0,4);
- $('more').style.display=sorted.length>4?'block':'none';$('more').textContent=expanded?'Ver menos':'Ver más ('+(sorted.length-4)+')';
+ $('more').style.display=sorted.length>4?'block':'none';$('more').textContent=expanded?t('Ver menos'):t('Ver más ({0})',sorted.length-4);
  shown.forEach(x=>{
   let el=document.createElement('div');el.className='entry';let dot=document.createElement('div');dot.className='dot';dot.textContent=x.type==='income'?'↗':'↘';
-  let desc=document.createElement('div');desc.className='desc';let strong=document.createElement('strong');strong.textContent=x.description||(x.type==='income'?'Ingreso':'Egreso');let small=document.createElement('small');small.textContent=x.date;desc.append(strong,small);
+  let desc=document.createElement('div');desc.className='desc';let strong=document.createElement('strong');strong.textContent=x.description||t(x.type==='income'?'Ingreso':'Egreso');let small=document.createElement('small');small.textContent=x.date;desc.append(strong,small);
   let right=document.createElement('div');let amt=document.createElement('div');amt.className='amount '+(x.type==='income'?'green':'red');amt.textContent=(x.type==='income'?'+':'−')+money(x.amount);
   let tools=document.createElement('div');tools.className='tools';
-  let ed=document.createElement('button');ed.textContent='Editar';ed.onclick=()=>openForm(x.type,x);
-  let del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>{if(confirm('¿Eliminar este movimiento?')){data[cur]=data[cur].filter(y=>y.id!==x.id);if(editing===x){editing=null;$('formCard').hidden=true}save();render()}};
+  let ed=document.createElement('button');ed.textContent=t('Editar');ed.onclick=()=>openForm(x.type,x);
+  let del=document.createElement('button');del.textContent=t('Eliminar');del.onclick=()=>{if(confirm(t('¿Eliminar este movimiento?'))){data[cur]=data[cur].filter(y=>y.id!==x.id);if(editing===x){editing=null;$('formCard').hidden=true}save();render()}};
   tools.append(ed,del);right.append(amt,tools);el.append(dot,desc,right);$('entries').append(el)
  })
 }
-function openForm(type,x){editing=x||null;$('type').value=x?x.type:type;$('formTitle').textContent=x?'Editar movimiento':'Añadir movimiento';$('amountInput').value=x?x.amount:'';$('description').value=x?(x.description||''):'';$('dateInput').value=x?x.date:today();$('formCard').hidden=false;$('formCard').scrollIntoView({behavior:'smooth',block:'center'});$('amountInput').focus()}
+function openForm(type,x){editing=x||null;$('type').value=x?x.type:type;$('formTitle').textContent=t(x?'Editar movimiento':'Añadir movimiento');$('amountInput').value=x?x.amount:'';$('description').value=x?(x.description||''):'';$('dateInput').value=x?x.date:today();$('formCard').hidden=false;$('formCard').scrollIntoView({behavior:'smooth',block:'center'});$('amountInput').focus()}
 function closeForm(){editing=null;$('formCard').hidden=true}
 function setProject(n){cur=n;expanded=false;try{localStorage.setItem(ACTIVE,String(n))}catch(e){}closeForm();render()}
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;per=b.dataset.p;try{localStorage.setItem('saldo_meter_period',per)}catch(x){}meter()};
@@ -178,28 +212,30 @@ function closeMenus(){document.querySelectorAll('.menu').forEach(x=>x.classList.
 function toggleMenu(m){const was=m.classList.contains('open');closeMenus();if(!was)m.classList.add('open')}
 $('pMenuBtn').onclick=e=>{e.stopPropagation();toggleMenu($('pMenu'))};$('mMenuBtn').onclick=e=>{e.stopPropagation();toggleMenu($('mMenu'))};
 document.addEventListener('click',closeMenus);
+$('gearBtn').onclick=e=>{e.stopPropagation();toggleMenu($('gMenu'))};$('gMenu').onclick=e=>e.stopPropagation();
 $('mToggle').onclick=()=>{setMS({on:!MS().on});meter()};
-$('mReset').onclick=()=>{if(confirm('¿Reiniciar el medidor? Empezará a medir desde ahora y no contará los gastos anteriores. Tus movimientos no se borran.')){setMS({on:true,reset:{date:today(),ts:Date.now()}});meter()}};
+$('mReset').onclick=()=>{if(confirm(t('¿Reiniciar el medidor? Empezará a medir desde ahora y no contará los gastos anteriores. Tus movimientos no se borran.'))){setMS({on:true,reset:{date:today(),ts:Date.now()}});meter()}};
 $('rename').onclick=renameProject;$('delProject').onclick=deleteProject;
 $('incomeBtn').onclick=()=>openForm('income');$('expenseBtn').onclick=()=>openForm('expense');$('cancel').onclick=closeForm;
 $('movementForm').onsubmit=e=>{e.preventDefault();let amount=Number($('amountInput').value);if(!Number.isFinite(amount)||amount<=0)return;
  let v={type:$('type').value,amount:Math.round(amount*100)/100,description:$('description').value.trim(),date:$('dateInput').value};
  if(editing)Object.assign(editing,v);else data[cur].push({id:Date.now()+Math.random(),...v});
  closeForm();save();render()};
-$('clear').onclick=()=>{if(data[cur].length&&confirm('¿Borrar todos los movimientos de '+P().name+'? No se puede deshacer.')){data[cur]=[];closeForm();save();render()}};
-$('export').onclick=()=>{let data2=[['Fecha','Tipo','Concepto','Cantidad'],...data[cur].map(x=>[x.date,x.type==='income'?'Ingreso':'Egreso',x.description,x.amount])];let csv=data2.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='allexpens-'+P().name.replace(/[^\w-]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(u)};
+$('clear').onclick=()=>{if(data[cur].length&&confirm(t('¿Borrar todos los movimientos de {0}? No se puede deshacer.',P().name))){data[cur]=[];closeForm();save();render()}};
+$('export').onclick=()=>{let data2=[[t('Fecha'),t('Tipo'),t('Concepto'),t('Cantidad')],...data[cur].map(x=>[x.date,t(x.type==='income'?'Ingreso':'Egreso'),x.description,x.amount])];let csv=data2.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='allexpens-'+P().name.replace(/[^\w-]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(u)};
 // Tema claro / oscuro / automático
-const themeButton=$('themeToggle'),themeKey='saldo_theme_preference',systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+const themeKey='saldo_theme_preference',systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
 let themeMode=localStorage.getItem(themeKey)||'auto';
 if(!['auto','light','dark'].includes(themeMode))themeMode='auto';
 function updateTheme(){
  const dark=themeMode==='dark'||(themeMode==='auto'&&systemTheme.matches);
  document.documentElement.dataset.theme=dark?'dark':'light';
- themeButton.textContent=themeMode==='auto'?'◐ Auto':themeMode==='light'?'☀ Claro':'☾ Oscuro';
+ document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===themeMode));
 }
-themeButton.onclick=()=>{themeMode=themeMode==='auto'?'light':themeMode==='light'?'dark':'auto';localStorage.setItem(themeKey,themeMode);updateTheme()};
+$('themeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;themeMode=b.dataset.v;localStorage.setItem(themeKey,themeMode);updateTheme()};
+$('langSeg').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.v)};
 systemTheme.addEventListener('change',()=>{if(themeMode==='auto')updateTheme()});
-updateTheme();render();
+updateTheme();applyLang();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
