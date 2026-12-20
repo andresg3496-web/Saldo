@@ -1,2 +1,2 @@
-# Saldo
-Aplicación sencilla para controlar mis ingresos, egresos y dinero disponible.
+# AllExpens 
+Aplicación sencilla para controlar tus ingresos, egresos y dinero disponible.
