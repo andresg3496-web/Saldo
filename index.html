@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#111827">
 <meta name="description" content="Control simple y acumulativo de ingresos y egresos.">
 <link rel="manifest" href="manifest.json">
@@ -47,6 +47,12 @@ h2{font-size:18px;margin:0 0 10px}
 .footer{display:flex;justify-content:space-between;gap:10px;margin:15px 2px;font-size:12px;color:var(--muted)}
 .link{background:none;color:var(--muted);text-decoration:underline;padding:0}
 [hidden]{display:none!important}
+html{min-height:100%;touch-action:pan-y pinch-zoom}body{min-height:100vh;touch-action:pan-y pinch-zoom}.tabs{touch-action:pan-x pan-y pinch-zoom}
+.balrow{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;flex-wrap:wrap;margin:5px 0 18px}.balrow .balance{margin:0;min-width:0}
+.xbtn{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-weight:700;font-size:15px}.xbtn svg{color:var(--muted);flex:none}
+.pj.sel{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.lab{font-size:12px;font-weight:700;color:var(--muted);margin:2px 0 8px}.tfrom{padding:14px 16px;border-radius:14px;background:var(--card-t);border:1px solid var(--line);margin-bottom:16px;font-size:15px}
+.entry.open .etools{animation:pop .16s ease-out}@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 .action.exp{background:#EF4444;color:#0A0A0A;border:0}
 .hhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.hhead h2{margin:0}
 .searchbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:0 0 8px;color:var(--muted)}
@@ -69,7 +75,7 @@ h2{font-size:18px;margin:0 0 10px}
 <header><div class="brand"><span>All</span>Expens</div><button class="dotbtn" id="gearBtn" type="button" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
 <nav class="tabs" id="tabs"></nav>
 <section class="card">
-<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-weight:700;overflow-wrap:anywhere" id="pname"></div><div class="dots"><button class="dotbtn" id="pMenuBtn" type="button" aria-label="Opciones del proyecto">⋮</button><div class="menu" id="pMenu"><button id="rename" type="button">Renombrar</button><button id="clear" type="button" class="danger">Borrar historial</button><button id="delProject" type="button" class="danger">Eliminar proyecto</button></div></div></div><div class="muted" style="font-size:13px">Dinero disponible</div><div class="balance" id="balance">$0.00</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-weight:700;overflow-wrap:anywhere" id="pname"></div><div class="dots"><button class="dotbtn" id="pMenuBtn" type="button" aria-label="Opciones del proyecto">⋮</button><div class="menu" id="pMenu"><button id="rename" type="button">Renombrar</button><button id="clear" type="button" class="danger">Borrar historial</button><button id="delProject" type="button" class="danger">Eliminar proyecto</button></div></div></div><div class="muted" style="font-size:13px">Dinero disponible</div><div class="balrow"><div class="balance" id="balance">$0.00</div><button class="xbtn" id="moneyBtn" type="button" aria-label="Transferir dinero" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><span>Transferir</span></button></div>
 <div class="metrics"><div><div class="muted" style="font-size:13px">↗ Ingresos</div><div class="metric green" id="income">$0.00</div></div><div><div class="muted" style="font-size:13px">↘ Egresos</div><div class="metric red" id="expense">$0.00</div></div></div>
 </section>
 <div class="actions"><button class="action" id="incomeBtn">＋ Ingreso</button><button class="action exp" id="expenseBtn">－ Egreso</button></div>
@@ -100,6 +106,14 @@ h2{font-size:18px;margin:0 0 10px}
 <div class="sheet" id="xferSheet"><div class="panel mini">
 <div class="sheethead"><h2>Transferir a…</h2><button class="dotbtn" id="xferClose" type="button" aria-label="Cerrar">✕</button></div>
 <div class="muted" id="xferWhat" style="font-size:13px;margin:-6px 0 14px"></div><div id="xferList"></div>
+</div></div>
+<div class="sheet" id="tSheet"><div class="panel mini">
+<div class="sheethead"><h2>Transferir dinero</h2><button class="dotbtn" id="tClose" type="button" aria-label="Cerrar">✕</button></div>
+<div class="lab">Desde</div><div class="tfrom" id="tFrom"></div>
+<div class="lab">Para</div><div id="tList"></div>
+<div class="lab" style="margin-top:6px">Cantidad ($)</div><input class="field" id="tAmount" type="number" min=".01" step=".01" placeholder="0.00" inputmode="decimal" style="margin:0 0 8px">
+<div id="tErr" style="color:var(--red);font-size:13px;min-height:18px;margin-bottom:8px"></div>
+<button class="save" id="tGo" type="button">Transferir</button>
 </div></div>
 <div id="toast"></div>
 <div class="sheet" id="sheet"><div class="panel">
@@ -145,7 +159,9 @@ const EN={'Dinero disponible':'Available money','↗ Ingresos':'↗ Income','↘
 'Aún no has hecho una copia. Haz una ahora para proteger tus datos.':"You haven't made a backup yet. Make one now to protect your data.",
 'Se guarda un archivo en la carpeta Descargas de tu teléfono. Para restaurar, elige ese archivo (.json). Si eliges un CSV exportado, sus movimientos se agregan al proyecto actual.':"A file is saved in your phone's Downloads folder. To restore, choose that (.json) file. If you choose an exported CSV, its transactions are added to the current project.",
 'Importar {0} movimientos del CSV a {1}? Se agregarán a los que ya tienes.':'Import {0} transactions from the CSV into {1}? They will be added to the ones you already have.','Importados {0} movimientos.':'{0} transactions imported.',
-'No se pudo importar. Revisa que sea un CSV exportado por AllExpens.':'Could not import. Make sure it is a CSV exported by AllExpens.','Ajustes':'Settings','Duplicar':'Duplicate','Transferir':'Transfer','Ayer':'Yesterday','Transferir a…':'Transfer to…',
+'No se pudo importar. Revisa que sea un CSV exportado por AllExpens.':'Could not import. Make sure it is a CSV exported by AllExpens.','Ajustes':'Settings','Transferir dinero':'Transfer money','Desde':'From','Para':'To','Disponible: {0}':'Available: {0}','Elige el proyecto destino.':'Choose the destination project.',
+'Escribe una cantidad mayor que cero.':'Enter an amount greater than zero.','Saldo insuficiente. Disponible: {0}':'Insufficient balance. Available: {0}','Transferiste {0} a {1}':'You transferred {0} to {1}',
+'Transferencia desde {0}':'Transfer from {0}','Transferencia para {0}':'Transfer to {0}','¿Eliminar esta transferencia? También se eliminará el movimiento en {0}.':'Delete this transfer? The matching transaction in {0} will also be deleted.','Duplicar':'Duplicate','Transferir':'Transfer','Ayer':'Yesterday','Transferir a…':'Transfer to…',
 'No hay otros proyectos. Crea uno con ＋ Nuevo.':'There are no other projects. Create one with ＋ New.','Transferido a {0}':'Transferred to {0}',
 'Movimiento duplicado con la fecha de hoy.':"Transaction duplicated with today's date.",'1 resultado':'1 result','{0} resultados':'{0} results','1 registro':'1 record',
 'Sin resultados':'No results','Buscar concepto…':'Search description…','Mantén presionado un movimiento para editarlo, duplicarlo, transferirlo o eliminarlo.':'Press and hold a transaction to edit, duplicate, transfer or delete it.','Respaldo automático':'Automatic backup',
@@ -183,11 +199,11 @@ if(typeof mset!=='object'||Array.isArray(mset))mset={};
 const MS=()=>Object.assign({on:true,reset:null},mset[cur]);
 function saveMS(){try{localStorage.setItem(MKEY,JSON.stringify(mset))}catch(e){}}
 function setMS(o){mset[cur]=Object.assign(MS(),o);saveMS()}
-let openId=null,expanded=false,query='',holdFired=false;let per=localStorage.getItem('saldo_meter_period');if(!DAYS[per])per='month';
+const HOLD_MS=500;let openId=null,expanded=false,query='',holdFired=false;let per=localStorage.getItem('saldo_meter_period');if(!DAYS[per])per='month';
 function startOf(p){let d=new Date();if(p==='week')d.setDate(d.getDate()-(d.getDay()+6)%7);if(p==='month')d.setDate(1);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
-function calc(rows,s,t,days,rs){let before=0,inc=0,out=0;rs=rs&&rs.date>=s?rs:null;
- rows.forEach(x=>{if(x.date<s||(rs&&(x.date<rs.date||(x.date===rs.date&&x.id<=rs.ts))))before+=x.type==='income'?x.amount:-x.amount;else if(x.date<=t){if(x.type==='income')inc+=x.amount;else out+=x.amount}});
- const base=before+inc,lim=LIMITS.map(v=>v*days/30),pct=base>0?out/base*100:(out>0?100:0);
+function calc(rows,s,t,days,rs){let before=0,inc=0,out=0,tro=0;rs=rs&&rs.date>=s?rs:null;
+ rows.forEach(x=>{if(x.date<s||(rs&&(x.date<rs.date||(x.date===rs.date&&x.id<=rs.ts))))before+=x.type==='income'?x.amount:-x.amount;else if(x.date<=t){if(x.type==='income')inc+=x.amount;else if(x.transfer)tro+=x.amount;else out+=x.amount}});
+ const base=before+inc-tro,lim=LIMITS.map(v=>v*days/30),pct=base>0?out/base*100:(out>0?100:0);
  return{base,out,pct,lvl:out===0||pct<=lim[0]?'green':pct<=lim[1]?'yellow':'red'}}
 function meter(){const ms=MS();$('meterBody').hidden=!ms.on;$('meterOff').hidden=ms.on;$('mToggle').textContent=t(ms.on?'Apagar medidor':'Encender medidor');if(!ms.on)return;
  const r=calc(data[cur],startOf(per),today(),DAYS[per],ms.reset),[name,color]=LVL[r.lvl];
@@ -214,7 +230,7 @@ function backup(){const out={app:'AllExpens',version:1,exported:new Date().toISO
 function restore(file){const r=new FileReader();r.onload=()=>{if(/\.csv$/i.test(file.name)||String(r.result).trim()[0]!=='{')return importCSV(String(r.result));try{
   const b=JSON.parse(r.result);if(!b||b.app!=='AllExpens'||!Array.isArray(b.projects))throw 0;
   const ok=x=>x&&(x.type==='income'||x.type==='expense')&&Number.isFinite(x.amount)&&x.amount>0&&Number.isFinite(x.id)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date);
-  const list=b.projects.filter(p=>p&&Number.isFinite(p.id)&&typeof p.name==='string'&&Array.isArray(p.rows)).map(p=>({id:p.id,name:p.name.slice(0,30)||'Proyecto',rows:p.rows.filter(ok).map(x=>({id:x.id,type:x.type,amount:x.amount,description:String(x.description||'').slice(0,70),date:x.date}))}));
+  const list=b.projects.filter(p=>p&&Number.isFinite(p.id)&&typeof p.name==='string'&&Array.isArray(p.rows)).map(p=>({id:p.id,name:p.name.slice(0,30)||'Proyecto',rows:p.rows.filter(ok).map(x=>({id:x.id,type:x.type,amount:x.amount,description:String(x.description||'').slice(0,70),date:x.date,...(x.transfer&&typeof x.transfer==='object'?{transfer:{tid:Number(x.transfer.tid)||0,peer:Number(x.transfer.peer)||0,pn:String(x.transfer.pn||'').slice(0,30),dir:x.transfer.dir==='in'?'in':'out'}}:{})}))}));
   if(!list.length)throw 0;
   const n=list.reduce((a,p)=>a+p.rows.length,0),now=Object.values(data).reduce((a,v)=>a+v.length,0);
   if(!confirm(t('Restaurar reemplazará tus proyectos actuales ({0} movimientos) por los de la copia ({1} proyectos, {2} movimientos). ¿Continuar?',now,list.length,n)))return;
@@ -282,6 +298,34 @@ async function autoClick(){const on=localStorage.getItem('saldo_auto_on')==='1';
  await enableAuto()}
 function saveFor(p){try{localStorage.setItem(p.key,JSON.stringify(data[p.id]));autoSync().catch(()=>{});return true}catch(e){alert(t('No se pudo guardar. Exporta una copia.'));return false}}
 function save(){return saveFor(P())}
+function labelOf(x){if(x.transfer){const p=projects.find(q=>q.id===x.transfer.peer),n=p?p.name:(x.transfer.pn||'?');return x.transfer.dir==='in'?t('Transferencia desde {0}',n):t('Transferencia para {0}',n)}return x.description||t(x.type==='income'?'Ingreso':'Egreso')}
+const balanceOf=id=>(data[id]||[]).reduce((a,y)=>a+(y.type==='income'?y.amount:-y.amount),0);
+let tDest=null;
+function openMoney(){const others=projects.filter(q=>q.id!==cur);if(!others.length)return;$('tErr').textContent='';$('tAmount').value='';tDest=others.length===1?others[0].id:null;
+ $('tFrom').textContent=P().name+' · '+t('Disponible: {0}',money(balanceOf(cur)));
+ const list=$('tList');list.replaceChildren();
+ others.forEach(p=>{const b=document.createElement('button'),n=document.createElement('b'),v=document.createElement('span');b.type='button';b.className='pj'+(tDest===p.id?' sel':'');n.textContent=p.name;v.className='muted';v.textContent=money(balanceOf(p.id));b.append(n,v);
+  b.onclick=()=>{tDest=p.id;[...list.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');$('tErr').textContent=''};list.append(b)});
+ sheetShow($('tSheet'),true)}
+function doMoney(){const amount=Math.round(Number($('tAmount').value)*100)/100,src=P(),dest=projects.find(q=>q.id===tDest),err=m=>{$('tErr').textContent=m};
+ if(!dest)return err(t('Elige el proyecto destino.'));
+ if(!Number.isFinite(amount)||amount<=0)return err(t('Escribe una cantidad mayor que cero.'));
+ const av=balanceOf(cur);if(amount>av+1e-9)return err(t('Saldo insuficiente. Disponible: {0}',money(av)));
+ const tid=Date.now()+Math.random(),d=today(),
+  out={id:Date.now()+Math.random(),type:'expense',amount,description:'',date:d,transfer:{tid,peer:dest.id,pn:dest.name,dir:'out'}},
+  inn={id:Date.now()+Math.random(),type:'income',amount,description:'',date:d,transfer:{tid,peer:src.id,pn:src.name,dir:'in'}};
+ data[dest.id].push(inn);if(!saveFor(dest)){data[dest.id].pop();return}
+ data[cur].push(out);if(!saveFor(src)){data[cur].pop();data[dest.id].pop();saveFor(dest);return}
+ sheetShow($('tSheet'),false);render();toast(t('Transferiste {0} a {1}',money(amount),dest.name))}
+function delTransferLeg(x){const peer=projects.find(q=>q.id===x.transfer.peer),pn=peer?peer.name:x.transfer.pn;
+ if(!confirm(t('¿Eliminar esta transferencia? También se eliminará el movimiento en {0}.',pn)))return;
+ openId=null;data[cur]=data[cur].filter(y=>y.id!==x.id);saveFor(P());
+ if(peer&&data[peer.id]){data[peer.id]=data[peer.id].filter(y=>!(y.transfer&&y.transfer.tid===x.transfer.tid));saveFor(peer)}
+ render()}
+function slide(i,dir){const m=document.querySelector('main');
+ m.style.transition='transform .14s ease-in,opacity .14s ease-in';m.style.transform='translateX('+(-dir*70)+'px)';m.style.opacity='0';
+ setTimeout(()=>{window.scrollTo(0,0);setProject(projects[i].id);m.style.transition='none';m.style.transform='translateX('+(dir*70)+'px)';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{m.style.transition='transform .22s ease-out,opacity .22s ease-out';m.style.transform='';m.style.opacity=''}))},140)}
 function isoOf(d){return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function fmtDate(s){const y=new Date();y.setDate(y.getDate()-1);
  if(s===today())return t('Hoy');if(s===isoOf(y))return t('Ayer');
@@ -305,8 +349,8 @@ function doTransfer(x,p){const dest=data[p.id]||(data[p.id]=[]);
 function render(){
  const rows=data[cur];
  let inc=rows.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),out=rows.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
- $('pname').textContent=P().name;renderTabs();
- $('balance').textContent=money(inc-out);$('income').textContent=money(inc);$('expense').textContent=money(out);const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),q=norm(query),title=x=>x.description||t(x.type==='income'?'Ingreso':'Egreso');
+ $('pname').textContent=P().name;renderTabs();$('moneyBtn').hidden=projects.length<2;
+ $('balance').textContent=money(inc-out);$('income').textContent=money(inc);$('expense').textContent=money(out);const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),q=norm(query),title=labelOf;
  const sorted=[...rows].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id),list=q?sorted.filter(x=>norm(title(x)).includes(q)):sorted,shown=q||expanded?list:list.slice(0,4);
  $('count').textContent=q?(list.length===1?t('1 resultado'):t('{0} resultados',list.length)):(rows.length===1?t('1 registro'):t('{0} registros',rows.length));
  meter();bkInfo();autoUI();$('entries').replaceChildren();$('empty').hidden=rows.length>0;$('noMatch').hidden=!(q&&rows.length>0&&!list.length);
@@ -315,18 +359,18 @@ function render(){
  shown.forEach(x=>{
   let el=document.createElement('div');el.className='entry';let row=document.createElement('div');row.className='erow';
   let st=null,pt=null,sx=0,sy=0;const stop=()=>{clearTimeout(st);clearTimeout(pt);row.classList.remove('pressing')};
-  row.onpointerdown=e=>{if(e.button>0)return;sx=e.clientX;sy=e.clientY;pt=setTimeout(()=>row.classList.add('pressing'),200);
-   st=setTimeout(()=>{stop();holdFired=true;try{localStorage.setItem('saldo_hint_done','1')}catch(_){}try{if(navigator.vibrate)navigator.vibrate(18)}catch(_){}openId=openId===x.id?null:x.id;render()},1000)};
+  const fire=()=>{stop();holdFired=true;try{localStorage.setItem('saldo_hint_done','1')}catch(_){}try{if(navigator.vibrate)navigator.vibrate(18)}catch(_){}openId=openId===x.id?null:x.id;render()};
+  row.onpointerdown=e=>{if(e.button>0)return;sx=e.clientX;sy=e.clientY;pt=setTimeout(()=>row.classList.add('pressing'),120);st=setTimeout(fire,HOLD_MS)};
   row.onpointermove=e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)stop()};
-  row.onpointerup=row.onpointercancel=row.onpointerleave=stop;row.oncontextmenu=e=>e.preventDefault();
+  row.onpointerup=row.onpointercancel=row.onpointerleave=stop;row.oncontextmenu=e=>{e.preventDefault();if(!holdFired)fire()};
   row.onclick=()=>{if(holdFired){holdFired=false;return}if(openId===x.id){openId=null;render()}};
-  let dot=document.createElement('div');dot.className='dot';dot.textContent=x.type==='income'?'↗':'↘';
+  let dot=document.createElement('div');dot.className='dot';dot.textContent=x.transfer?'⇄':(x.type==='income'?'↗':'↘');
   let desc=document.createElement('div');desc.className='desc';let strong=document.createElement('strong');strong.textContent=title(x);let small=document.createElement('small');small.textContent=fmtDate(x.date);desc.append(strong,small);
   let amt=document.createElement('div');amt.className='amount '+(x.type==='income'?'green':'red');amt.textContent=(x.type==='income'?'+':'−')+money(x.amount);
   row.append(dot,desc,amt);el.append(row);
   if(openId===x.id){el.classList.add('open');let acts=document.createElement('div');acts.className='etools';
    const mkb=(label,cls,fn)=>{let b=document.createElement('button');b.textContent=t(label);if(cls)b.className=cls;b.onclick=e=>{e.stopPropagation();fn()};return b};
-   acts.append(
+   if(x.transfer){acts.style.gridTemplateColumns='1fr';acts.append(mkb('Eliminar','danger',()=>delTransferLeg(x)))}else acts.append(
     mkb('Editar','',()=>{openId=null;render();openForm(x.type,x)}),
     mkb('Duplicar','',()=>{openId=null;data[cur].push({id:Date.now()+Math.random(),type:x.type,amount:x.amount,description:x.description||'',date:today()});save();render();toast(t('Movimiento duplicado con la fecha de hoy.'))}),
     mkb('Transferir','',()=>openTransfer(x)),
@@ -344,6 +388,23 @@ $('more').onclick=()=>{expanded=!expanded;render()};
 $('searchBtn').onclick=()=>{const open=$('searchBar').hidden;$('searchBar').hidden=!open;if(open)$('searchInput').focus();else{query='';$('searchInput').value='';render()}};
 $('searchInput').oninput=e=>{query=e.target.value;render()};
 $('searchClose').onclick=()=>{$('searchBar').hidden=true;query='';$('searchInput').value='';render()};
+$('moneyBtn').onclick=openMoney;$('tGo').onclick=doMoney;$('tClose').onclick=()=>sheetShow($('tSheet'),false);
+$('tSheet').onclick=e=>{if(e.target===$('tSheet'))sheetShow($('tSheet'),false)};$('tAmount').onkeydown=e=>{if(e.key==='Enter')doMoney()};
+let swipeAt=0;
+(()=>{const main=document.querySelector('main');let sx=0,sy=0,t0=0,dx=0,mode=0,pid=null;
+ const blocked=e=>!!(e.target.closest&&e.target.closest('.tabs,input,select,textarea,.menu,.sheet'))||!!document.querySelector('.sheet.open');
+ const idx=()=>projects.findIndex(q=>q.id===cur);
+ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!e.isPrimary||blocked(e)){mode=-1;return}mode=1;pid=e.pointerId;sx=e.clientX;sy=e.clientY;t0=Date.now();dx=0},true);
+ document.addEventListener('pointermove',e=>{if(mode<1||e.pointerId!==pid)return;const mx=e.clientX-sx,my=e.clientY-sy;
+  if(mode===1){if(Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.4)mode=2;else{if(Math.abs(my)>12)mode=-1;return}}
+  dx=mx;const i=idx(),edge=(mx<0&&i>=projects.length-1)||(mx>0&&i<=0),k=edge?.18:.5;
+  main.style.transition='none';main.style.transform='translateX('+(mx*k)+'px)';main.style.opacity=String(Math.max(.35,1-Math.abs(mx*k)/260))},true);
+ const end=e=>{const m=mode;mode=0;if(m!==2||e.pointerId!==pid)return;swipeAt=Date.now();
+  const i=idx(),dt=Math.max(1,Date.now()-t0),v=Math.abs(dx)/dt,next=dx<0?i+1:i-1,go=e.type==='pointerup'&&projects[next]&&(Math.abs(dx)>80||(Math.abs(dx)>35&&v>.5));
+  if(go)slide(next,dx<0?1:-1);else{main.style.transition='transform .2s ease,opacity .2s ease';main.style.transform='';main.style.opacity=''}};
+ document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+ document.addEventListener('click',e=>{if(Date.now()-swipeAt<350){e.stopPropagation();e.preventDefault()}},true);
+})();
 $('xferClose').onclick=()=>sheetShow($('xferSheet'),false);$('xferSheet').onclick=e=>{if(e.target===$('xferSheet'))sheetShow($('xferSheet'),false)};
 $('backup').onclick=backup;$('autoBtn').onclick=autoClick;$('restoreBtn').onclick=()=>$('restoreFile').click();
 $('restoreFile').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
@@ -362,7 +423,7 @@ $('movementForm').onsubmit=e=>{e.preventDefault();let amount=Number($('amountInp
  if(editing)Object.assign(editing,v);else data[cur].push({id:Date.now()+Math.random(),...v});
  closeForm();save();render()};
 $('clear').onclick=()=>{if(data[cur].length&&confirm(t('¿Borrar todos los movimientos de {0}? No se puede deshacer.',P().name))){data[cur]=[];closeForm();save();render()}};
-$('export').onclick=()=>{closeMenus();let data2=[[t('Fecha'),t('Tipo'),t('Concepto'),t('Cantidad')],...data[cur].map(x=>[x.date,t(x.type==='income'?'Ingreso':'Egreso'),x.description,x.amount])];let csv=data2.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='allexpens-'+P().name.replace(/[^\w-]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(u)};
+$('export').onclick=()=>{closeMenus();let data2=[[t('Fecha'),t('Tipo'),t('Concepto'),t('Cantidad')],...data[cur].map(x=>[x.date,t(x.type==='income'?'Ingreso':'Egreso'),x.transfer?labelOf(x):x.description,x.amount])];let csv=data2.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='allexpens-'+P().name.replace(/[^\w-]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(u)};
 // Tema claro / oscuro / automático
 const themeKey='saldo_theme_preference',systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
 let themeMode=localStorage.getItem(themeKey)||'auto';
