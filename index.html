@@ -161,10 +161,10 @@ function meter(){const ms=MS();$('meterBody').hidden=!ms.on;$('meterOff').hidden
  $('meterText').textContent=r.out===0?t('No has gastado nada {0}.',t(LABEL[per])):r.base>0?t('Gastaste el {0}% de tu dinero disponible {1}.',r.pct.toLocaleString(LOC(),{maximumFractionDigits:1}),t(LABEL[per])):t('Gastaste sin tener dinero disponible {0}.',t(LABEL[per]));
  $('meterSub').textContent=[r.out===0?'':t('{0} de {1}',money(r.out),money(Math.max(r.base,0))),ms.reset&&ms.reset.date>=startOf(per)?t('Reiniciado el {0}',ms.reset.date):''].filter(Boolean).join(' · ')}
 function saveList(){try{localStorage.setItem(LIST,JSON.stringify(projects))}catch(e){}}
-function renderTabs(){const t=$('tabs');t.replaceChildren();
- projects.forEach(p=>{let b=document.createElement('button');b.className='tab'+(p.id===cur?' on':'');b.textContent=p.name.replace(/^SALDO\s+/,'');b.onclick=()=>setProject(p.id);t.append(b)});
- let a=document.createElement('button');a.className='tab add';a.textContent=t('＋ Nuevo');a.onclick=addProject;t.append(a);
- let on=t.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
+function renderTabs(){const bar=$('tabs');bar.replaceChildren();
+ projects.forEach(p=>{let b=document.createElement('button');b.className='tab'+(p.id===cur?' on':'');b.textContent=p.name.replace(/^SALDO\s+/,'');b.onclick=()=>setProject(p.id);bar.append(b)});
+ let a=document.createElement('button');a.className='tab add';a.textContent=t('＋ Nuevo');a.onclick=addProject;bar.append(a);
+ let on=bar.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
 function addProject(){let name=(prompt(t('Nombre del nuevo proyecto:'),t('Proyecto {0}',projects.length+1))||'').trim().slice(0,30);if(!name)return;
  let id=Date.now();projects.push({id,name,key:'saldo_p'+id+'_movements_v1'});data[id]=[];saveList();setProject(id)}
 function renameProject(){let name=(prompt(t('Nuevo nombre:'),P().name)||'').trim().slice(0,30);if(!name)return;P().name=name;saveList();render()}
