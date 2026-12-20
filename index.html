@@ -46,18 +46,16 @@ h2{font-size:18px;margin:0 0 10px}
 .sheet{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6)}.sheet.open{display:block}
 .panel{position:absolute;left:0;right:0;bottom:0;top:40px;max-width:560px;margin:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:18px;overflow-y:auto}
 .sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.sheethead h2{margin:0;font-size:20px}
-.dotbtn.alert{position:relative}.dotbtn.alert::after{content:"";position:absolute;top:2px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--red)}
 .dots{position:relative;flex:none}.dotbtn{background:none;color:var(--muted);font-size:22px;line-height:1;padding:2px 10px;border-radius:10px}
 .menu{display:none;position:absolute;right:0;top:100%;z-index:5;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .menu.open{display:block}.menu>button{display:block;width:100%;text-align:left;background:none;color:var(--text);padding:12px;border-radius:10px;font-size:14px}
 .menu>button:active{background:var(--bg)}.menu .danger{color:var(--red)}
 #more{display:none;margin:12px auto 0;font-size:13px}
-#notice{font-size:12px;color:var(--muted);text-align:center;margin-top:15px}
 </style>
 </head>
 <body>
 <main>
-<header><div class="brand"><span>All</span>Expens</div><button class="dotbtn" id="gearBtn" type="button" aria-label="Ajustes" style="font-size:26px">⚙&#xFE0E;</button></header>
+<header><div class="brand"><span>All</span>Expens</div><button class="dotbtn" id="gearBtn" type="button" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
 <nav class="tabs" id="tabs"></nav>
 <section class="card">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-weight:700;overflow-wrap:anywhere" id="pname"></div><div class="dots"><button class="dotbtn" id="pMenuBtn" type="button" aria-label="Opciones del proyecto">⋮</button><div class="menu" id="pMenu"><button id="rename" type="button">Renombrar</button><button id="clear" type="button" class="danger">Borrar historial</button><button id="delProject" type="button" class="danger">Eliminar proyecto</button></div></div></div><div class="muted" style="font-size:13px">Dinero disponible</div><div class="balance" id="balance">$0.00</div>
@@ -76,14 +74,6 @@ h2{font-size:18px;margin:0 0 10px}
 </form>
 </section>
 <section class="card"><h2>Movimientos <span class="muted" style="font-size:12px;font-weight:400" id="count">0 registros</span></h2><div id="entries"></div><button class="link" id="more" type="button"></button><div class="empty" id="empty">📒<br><strong style="color:var(--text)">Todavía no hay movimientos</strong><br>Registra tu primer ingreso o egreso.</div></section>
-<div id="notice">Tus datos se guardan en este dispositivo, separados por proyecto.</div>
-</main>
-<div class="sheet" id="sheet"><div class="panel">
-<div class="sheethead"><h2>Ajustes</h2><button class="dotbtn" id="closeSheet" type="button" aria-label="Cerrar">✕</button></div>
-<section class="card"><div class="muted" style="font-size:12px;font-weight:700;margin-bottom:8px">Tema</div>
-<div class="seg" id="themeSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Oscuro</button></div>
-<div class="muted" style="font-size:12px;font-weight:700;margin-bottom:8px">Idioma</div>
-<div class="seg" id="langSeg" style="margin:0"><button type="button" data-v="es">Español</button><button type="button" data-v="en">English</button></div></section>
 <section class="card" id="meterCard">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-weight:700">Medidor de gasto</div><div class="dots"><button class="dotbtn" id="mMenuBtn" type="button" aria-label="Opciones del medidor">⋮</button><div class="menu" id="mMenu"><button id="mToggle" type="button">Apagar medidor</button><button id="mReset" type="button">Reiniciar medidor</button></div></div></div>
 <div id="meterBody">
@@ -93,9 +83,20 @@ h2{font-size:18px;margin:0 0 10px}
 </div>
 <div class="muted" id="meterOff" style="font-size:13px" hidden>Medidor apagado. Toca ⋮ y elige Encender medidor.</div>
 </section>
+</main>
+<div class="sheet" id="sheet"><div class="panel">
+<div class="sheethead"><h2>Ajustes</h2><button class="dotbtn" id="closeSheet" type="button" aria-label="Cerrar">✕</button></div>
+<section class="card"><div class="muted" style="font-size:12px;font-weight:700;margin-bottom:8px">Tema</div>
+<div class="seg" id="themeSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Oscuro</button></div>
+<div class="muted" style="font-size:12px;font-weight:700;margin-bottom:8px">Idioma</div>
+<div class="seg" id="langSeg" style="margin:0"><button type="button" data-v="es">Español</button><button type="button" data-v="en">English</button></div></section>
 <section class="card"><h2>Copia de seguridad</h2><div class="muted" id="bkInfo" style="font-size:13px;margin-bottom:14px"></div>
 <div class="actions" style="margin-bottom:0"><button class="action" id="backup" type="button">Guardar copia</button><button class="action out" id="restoreBtn" type="button">Restaurar</button></div>
-<div class="muted" style="font-size:12px;margin-top:12px">Se guarda un archivo en la carpeta Descargas de tu teléfono. Para restaurar, elige ese archivo (.json). Si eliges un CSV exportado, sus movimientos se agregan al proyecto actual.</div></section>
+<div class="muted" style="font-size:12px;margin-top:12px">Se guarda un archivo en la carpeta Descargas de tu teléfono. Para restaurar, elige ese archivo (.json). Si eliges un CSV exportado, sus movimientos se agregan al proyecto actual.</div>
+<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><div style="font-weight:700;margin-bottom:6px">Respaldo automático</div>
+<div class="muted" style="font-size:12px;margin-bottom:10px">Guarda tus movimientos en un archivo de tu teléfono cada vez que cambias algo. Si desinstalas la app, podrás restaurarlos con ese archivo.</div>
+<div class="muted" id="autoInfo" style="font-size:13px;margin-bottom:10px"></div>
+<button class="action out" id="autoBtn" type="button" style="width:100%">Activar respaldo automático</button></div></section>
 <input type="file" id="restoreFile" hidden>
 <button class="action out" id="export" type="button" style="width:100%;margin-bottom:10px">Exportar CSV</button>
 </div></div>
@@ -126,13 +127,21 @@ const EN={'Dinero disponible':'Available money','↗ Ingresos':'↗ Income','↘
 'Aún no has hecho una copia. Haz una ahora para proteger tus datos.':"You haven't made a backup yet. Make one now to protect your data.",
 'Se guarda un archivo en la carpeta Descargas de tu teléfono. Para restaurar, elige ese archivo (.json). Si eliges un CSV exportado, sus movimientos se agregan al proyecto actual.':"A file is saved in your phone's Downloads folder. To restore, choose that (.json) file. If you choose an exported CSV, its transactions are added to the current project.",
 'Importar {0} movimientos del CSV a {1}? Se agregarán a los que ya tienes.':'Import {0} transactions from the CSV into {1}? They will be added to the ones you already have.','Importados {0} movimientos.':'{0} transactions imported.',
-'No se pudo importar. Revisa que sea un CSV exportado por AllExpens.':'Could not import. Make sure it is a CSV exported by AllExpens.','Ajustes':'Settings','Tema':'Theme','Idioma':'Language','Claro':'Light','Oscuro':'Dark'};
+'No se pudo importar. Revisa que sea un CSV exportado por AllExpens.':'Could not import. Make sure it is a CSV exported by AllExpens.','Ajustes':'Settings','Respaldo automático':'Automatic backup',
+'Guarda tus movimientos en un archivo de tu teléfono cada vez que cambias algo. Si desinstalas la app, podrás restaurarlos con ese archivo.':'Saves your transactions to a file on your phone every time something changes. If you uninstall the app, you can restore them from that file.',
+'Tu navegador no permite el respaldo automático. Usa Guardar copia.':'Your browser does not allow automatic backup. Use Save backup.','Respaldo automático apagado.':'Automatic backup is off.',
+'Respaldo automático en pausa. Haz un movimiento y acepta el permiso, o toca Reactivar.':'Automatic backup is paused. Make a transaction and accept the permission, or tap Reactivate.',
+'Respaldo automático activo. Último guardado: {0}':'Automatic backup is on. Last saved: {0}','Respaldo automático activo.':'Automatic backup is on.',
+'Activar respaldo automático':'Turn on automatic backup','Reactivar':'Reactivate','Desactivar respaldo automático':'Turn off automatic backup',
+'Ese archivo no es una copia de AllExpens. Elige otro o crea uno nuevo.':'That file is not an AllExpens backup. Choose another one or create a new one.',
+'Ese archivo tiene {0} movimientos y la app tiene {1}. Primero usa Restaurar y elige ese archivo; después activa el respaldo.':'That file has {0} transactions and the app has {1}. First use Restore and choose that file; then turn on the backup.',
+'No se pudo activar el respaldo automático en este teléfono. Usa Guardar copia.':'Could not turn on automatic backup on this phone. Use Save backup.','Tema':'Theme','Idioma':'Language','Claro':'Light','Oscuro':'Dark'};
 const t=(s,...a)=>{let r=lang==='en'&&EN[s]||s;a.forEach((v,i)=>{r=r.replace('{'+i+'}',()=>v)});return r};
 const SN=[],PH=[];
 {const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(k&&EN[k])SN.push([n,k,n.nodeValue.match(/^\s*/)[0],n.nodeValue.match(/\s*$/)[0]])}
  document.querySelectorAll('[placeholder]').forEach(e=>PH.push([e,e.getAttribute('placeholder')]))}
 function applyLang(){document.documentElement.lang=lang;SN.forEach(([n,k,a,b])=>{n.nodeValue=a+t(k)+b});PH.forEach(([e,k])=>e.setAttribute('placeholder',t(k)));
- $('notice').textContent=t('Tus datos se guardan en este dispositivo, separados por proyecto.');$('formTitle').textContent=t(editing?'Editar movimiento':'Añadir movimiento');
+ $('formTitle').textContent=t(editing?'Editar movimiento':'Añadir movimiento');
  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===lang));render()}
 function setLang(l){lang=l;try{localStorage.setItem(LANGKEY,l)}catch(e){}applyLang()}
 const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat(LOC(),{style:'currency',currency:'USD'}).format(n);
@@ -166,7 +175,7 @@ function meter(){const ms=MS();$('meterBody').hidden=!ms.on;$('meterOff').hidden
  $('meterLvl').textContent=r.out===0?t('SIN GASTOS'):t(name);$('meterLvl').style.color=r.out===0?'var(--muted)':color;
  $('meterText').textContent=r.out===0?t('No has gastado nada {0}.',t(LABEL[per])):r.base>0?t('Gastaste el {0}% de tu dinero disponible {1}.',r.pct.toLocaleString(LOC(),{maximumFractionDigits:1}),t(LABEL[per])):t('Gastaste sin tener dinero disponible {0}.',t(LABEL[per]));
  $('meterSub').textContent=[r.out===0?'':t('{0} de {1}',money(r.out),money(Math.max(r.base,0))),ms.reset&&ms.reset.date>=startOf(per)?t('Reiniciado el {0}',ms.reset.date):''].filter(Boolean).join(' · ')}
-function saveList(){try{localStorage.setItem(LIST,JSON.stringify(projects))}catch(e){}}
+function saveList(){try{localStorage.setItem(LIST,JSON.stringify(projects));autoSync().catch(()=>{})}catch(e){}}
 function renderTabs(){const bar=$('tabs');bar.replaceChildren();
  projects.forEach(p=>{let b=document.createElement('button');b.className='tab'+(p.id===cur?' on':'');b.textContent=p.name.replace(/^SALDO\s+/,'');b.onclick=()=>setProject(p.id);bar.append(b)});
  let a=document.createElement('button');a.className='tab add';a.textContent=t('＋ Nuevo');a.onclick=addProject;bar.append(a);
@@ -180,7 +189,7 @@ function deleteProject(){if(projects.length<2){alert(t('Debe quedar al menos un 
  delete mset[cur];saveMS();projects=projects.filter(p=>p.id!==cur);delete data[cur];saveList();setProject(projects[0].id)}
 function backup(){const out={app:'AllExpens',version:1,exported:new Date().toISOString(),projects:projects.map(p=>({id:p.id,name:p.name,rows:data[p.id]}))};
  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.href=u;a.download='allexpens-copia-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
- try{localStorage.setItem('saldo_last_backup',today())}catch(e){}bkInfo();$('notice').textContent=t('Copia descargada. Revisa tu carpeta Descargas.')}
+ try{localStorage.setItem('saldo_last_backup',today())}catch(e){}bkInfo()}
 function restore(file){const r=new FileReader();r.onload=()=>{if(/\.csv$/i.test(file.name)||String(r.result).trim()[0]!=='{')return importCSV(String(r.result));try{
   const b=JSON.parse(r.result);if(!b||b.app!=='AllExpens'||!Array.isArray(b.projects))throw 0;
   const ok=x=>x&&(x.type==='income'||x.type==='expense')&&Number.isFinite(x.amount)&&x.amount>0&&Number.isFinite(x.id)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date);
@@ -195,7 +204,7 @@ function restore(file){const r=new FileReader();r.onload=()=>{if(/\.csv$/i.test(
   saveList();setProject(projects[0].id);alert(t('Copia restaurada: {0} proyectos y {1} movimientos.',list.length,n))
  }catch(e){alert(t('No se pudo restaurar. Revisa que sea un archivo de copia de AllExpens.'))}};
  r.readAsText(file)}
-function bkInfo(){const d=localStorage.getItem('saldo_last_backup');$('bkInfo').textContent=d?t('Última copia: {0}',d):t('Aún no has hecho una copia. Haz una ahora para proteger tus datos.');$('bkInfo').style.color=d?'':'var(--red)';$('gearBtn').classList.toggle('alert',!d||Date.now()-new Date(d+'T00:00:00')>7*864e5)}
+function bkInfo(){const d=localStorage.getItem('saldo_last_backup');$('bkInfo').textContent=d?t('Última copia: {0}',d):t('Aún no has hecho una copia. Haz una ahora para proteger tus datos.');$('bkInfo').style.color=d?'':'var(--red)'}
 function importCSV(txt){try{
  txt=txt.replace(/^\ufeff/,'');const rows=[];let row=[],c2='',q=false;
  for(let i=0;i<txt.length;i++){const c=txt[i];
@@ -210,13 +219,53 @@ function importCSV(txt){try{
  if(!confirm(t('Importar {0} movimientos del CSV a {1}? Se agregarán a los que ya tienes.',list.length,P().name)))return;
  data[cur]=data[cur].concat(list);save();render();alert(t('Importados {0} movimientos.',list.length))
 }catch(e){alert(t('No se pudo importar. Revisa que sea un CSV exportado por AllExpens.'))}}
-function save(){try{localStorage.setItem(P().key,JSON.stringify(data[cur]));$('notice').textContent=t('Cambios guardados en este dispositivo.')}catch(e){$('notice').textContent=t('No se pudo guardar. Exporta una copia.')}}
+// ---- Respaldo automático en un archivo del teléfono (File System Access API) ----
+const FSA=()=>'showSaveFilePicker' in window||'showOpenFilePicker' in window;
+let autoH=null,autoBusy=false,autoAgain=false,autoPaused=false;
+const totalRows=()=>Object.values(data).reduce((a,v)=>a+v.length,0);
+const backupData=()=>({app:'AllExpens',version:1,exported:new Date().toISOString(),projects:projects.map(p=>({id:p.id,name:p.name,rows:data[p.id]}))});
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('allexpens',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const kvSet=async(k,v)=>{const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})};
+const kvGet=async k=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+const kvDel=async k=>{const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})};
+function autoUI(){const sup=FSA(),on=localStorage.getItem('saldo_auto_on')==='1',last=localStorage.getItem('saldo_auto_last'),nm=localStorage.getItem('saldo_auto_name');
+ $('autoBtn').hidden=!sup;
+ $('autoInfo').textContent=!sup?t('Tu navegador no permite el respaldo automático. Usa Guardar copia.'):!on?t('Respaldo automático apagado.'):autoPaused?t('Respaldo automático en pausa. Haz un movimiento y acepta el permiso, o toca Reactivar.'):(last?t('Respaldo automático activo. Último guardado: {0}',new Date(last).toLocaleString(LOC())):t('Respaldo automático activo.'))+(nm?' · '+nm:'');
+ $('autoBtn').textContent=!on?t('Activar respaldo automático'):autoPaused?t('Reactivar'):t('Desactivar respaldo automático')}
+async function autoSync(){
+ if(localStorage.getItem('saldo_auto_on')!=='1')return;
+ if(autoBusy){autoAgain=true;return}
+ autoBusy=true;
+ try{const o={mode:'readwrite'},h=autoH||(autoH=await kvGet('handle'));if(!h)throw 0;
+  if(await h.queryPermission(o)!=='granted'&&await h.requestPermission(o)!=='granted')throw 0;
+  const w=await h.createWritable();await w.write(JSON.stringify(backupData()));await w.close();
+  localStorage.setItem('saldo_auto_last',new Date().toISOString());autoPaused=false
+ }catch(e){autoPaused=true}
+ autoBusy=false;autoUI();if(autoAgain){autoAgain=false;autoSync()}}
+async function enableAuto(){try{
+ const opts={types:[{description:'AllExpens',accept:{'application/json':['.json']}}]};let h;
+ if(window.showSaveFilePicker){try{h=await window.showSaveFilePicker({suggestedName:'allexpens-respaldo.json',...opts})}catch(e){if(e&&e.name==='AbortError')return}}
+ if(!h){if(!window.showOpenFilePicker)throw 0;try{[h]=await window.showOpenFilePicker(opts)}catch(e){if(e&&e.name==='AbortError')return;throw e}}
+ const o={mode:'readwrite'};if(await h.queryPermission(o)!=='granted'&&await h.requestPermission(o)!=='granted')return;
+ const txt=await(await h.getFile()).text();
+ if(txt.trim()){let b;try{b=JSON.parse(txt)}catch(e){}
+  if(!b||b.app!=='AllExpens'||!Array.isArray(b.projects)){alert(t('Ese archivo no es una copia de AllExpens. Elige otro o crea uno nuevo.'));return}
+  const n=b.projects.reduce((a,p)=>a+(Array.isArray(p.rows)?p.rows.length:0),0),now=totalRows();
+  if(n>now){alert(t('Ese archivo tiene {0} movimientos y la app tiene {1}. Primero usa Restaurar y elige ese archivo; después activa el respaldo.',n,now));return}}
+ await kvSet('handle',h);autoH=h;autoPaused=false;localStorage.setItem('saldo_auto_on','1');localStorage.setItem('saldo_auto_name',h.name||'');
+ await autoSync()
+}catch(e){alert(t('No se pudo activar el respaldo automático en este teléfono. Usa Guardar copia.'))}finally{autoUI()}}
+async function autoClick(){const on=localStorage.getItem('saldo_auto_on')==='1';
+ if(on&&!autoPaused){localStorage.removeItem('saldo_auto_on');localStorage.removeItem('saldo_auto_last');autoH=null;try{await kvDel('handle')}catch(e){}autoUI();return}
+ if(on){autoPaused=false;await autoSync();autoUI();return}
+ await enableAuto()}
+function save(){try{localStorage.setItem(P().key,JSON.stringify(data[cur]));autoSync().catch(()=>{})}catch(e){alert(t('No se pudo guardar. Exporta una copia.'))}}
 function render(){
  const rows=data[cur];
  let inc=rows.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),out=rows.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
  $('pname').textContent=P().name;renderTabs();
  $('balance').textContent=money(inc-out);$('income').textContent=money(inc);$('expense').textContent=money(out);$('count').textContent=t('{0} registros',rows.length);
- meter();bkInfo();$('entries').replaceChildren();$('empty').hidden=rows.length>0;
+ meter();bkInfo();autoUI();$('entries').replaceChildren();$('empty').hidden=rows.length>0;
  const sorted=[...rows].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id),shown=expanded?sorted:sorted.slice(0,4);
  $('more').style.display=sorted.length>4?'block':'none';$('more').textContent=expanded?t('Ver menos'):t('Ver más ({0})',sorted.length-4);
  shown.forEach(x=>{
@@ -234,7 +283,7 @@ function closeForm(){editing=null;$('formCard').hidden=true}
 function setProject(n){cur=n;expanded=false;try{localStorage.setItem(ACTIVE,String(n))}catch(e){}closeForm();render()}
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;per=b.dataset.p;try{localStorage.setItem('saldo_meter_period',per)}catch(x){}meter()};
 $('more').onclick=()=>{expanded=!expanded;render()};
-$('backup').onclick=backup;$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('backup').onclick=backup;$('autoBtn').onclick=autoClick;$('restoreBtn').onclick=()=>$('restoreFile').click();
 $('restoreFile').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
 function closeMenus(){document.querySelectorAll('.menu').forEach(x=>x.classList.remove('open'))}
 function toggleMenu(m){const was=m.classList.contains('open');closeMenus();if(!was)m.classList.add('open')}
