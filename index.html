@@ -58,10 +58,11 @@ h2{font-size:18px;margin:0 0 10px}
 <div class="seg" id="themeSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Oscuro</button></div>
 <div class="muted" style="font-size:12px;font-weight:700;margin-bottom:8px">Idioma</div>
 <div class="seg" id="langSeg" style="margin:0"><button type="button" data-v="es">Español</button><button type="button" data-v="en">English</button></div>
+<button id="export" type="button" style="margin-top:12px;border-top:1px solid var(--line);border-radius:0">Exportar CSV</button>
 </div></div></header>
 <nav class="tabs" id="tabs"></nav>
 <section class="card">
-<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-weight:700;overflow-wrap:anywhere" id="pname"></div><div class="dots"><button class="dotbtn" id="pMenuBtn" type="button" aria-label="Opciones del proyecto">⋮</button><div class="menu" id="pMenu"><button id="rename" type="button">Renombrar</button><button id="delProject" type="button" class="danger">Eliminar proyecto</button></div></div></div><div class="muted" style="font-size:13px">Dinero disponible</div><div class="balance" id="balance">$0.00</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-weight:700;overflow-wrap:anywhere" id="pname"></div><div class="dots"><button class="dotbtn" id="pMenuBtn" type="button" aria-label="Opciones del proyecto">⋮</button><div class="menu" id="pMenu"><button id="rename" type="button">Renombrar</button><button id="clear" type="button" class="danger">Borrar historial</button><button id="delProject" type="button" class="danger">Eliminar proyecto</button></div></div></div><div class="muted" style="font-size:13px">Dinero disponible</div><div class="balance" id="balance">$0.00</div>
 <div class="metrics"><div><div class="muted" style="font-size:13px">↗ Ingresos</div><div class="metric green" id="income">$0.00</div></div><div><div class="muted" style="font-size:13px">↘ Egresos</div><div class="metric red" id="expense">$0.00</div></div></div>
 </section>
 <div class="actions"><button class="action" id="incomeBtn">＋ Ingreso</button><button class="action out" id="expenseBtn">－ Egreso</button></div>
@@ -86,8 +87,10 @@ h2{font-size:18px;margin:0 0 10px}
 </div>
 <div class="muted" id="meterOff" style="font-size:13px" hidden>Medidor apagado. Toca ⋮ y elige Encender medidor.</div>
 </section>
-<div class="footer"><button class="link" id="backup" type="button">Descargar copia de seguridad</button><button class="link" id="restoreBtn" type="button">Restaurar copia</button></div><input type="file" id="restoreFile" hidden>
-<div class="footer"><button class="link" id="export">Exportar CSV</button><button class="link" id="clear">Borrar historial</button></div>
+<section class="card"><h2>Copia de seguridad</h2><div class="muted" id="bkInfo" style="font-size:13px;margin-bottom:14px"></div>
+<div class="actions" style="margin-bottom:0"><button class="action" id="backup" type="button">Guardar copia</button><button class="action out" id="restoreBtn" type="button">Restaurar</button></div>
+<div class="muted" style="font-size:12px;margin-top:12px">Se guarda un archivo en la carpeta Descargas de tu teléfono. Para restaurar, elige ese archivo (.json). Si eliges un CSV exportado, sus movimientos se agregan al proyecto actual.</div></section>
+<input type="file" id="restoreFile" hidden>
 <div id="notice">Tus datos se guardan en este dispositivo, separados por proyecto.</div>
 </main>
 <script>
@@ -113,7 +116,11 @@ const EN={'Dinero disponible':'Available money','↗ Ingresos':'↗ Income','↘
 'Restaurar reemplazará tus proyectos actuales ({0} movimientos) por los de la copia ({1} proyectos, {2} movimientos). ¿Continuar?':'Restoring will replace your current projects ({0} transactions) with those in the backup ({1} projects, {2} transactions). Continue?',
 'Copia restaurada: {0} proyectos y {1} movimientos.':'Backup restored: {0} projects and {1} transactions.','No se pudo restaurar. Revisa que sea un archivo de copia de AllExpens.':'Could not restore. Make sure it is an AllExpens backup file.',
 '¿Eliminar este movimiento?':'Delete this transaction?','¿Borrar todos los movimientos de {0}? No se puede deshacer.':'Delete all transactions of {0}? This cannot be undone.',
-'Tema':'Theme','Idioma':'Language','Claro':'Light','Oscuro':'Dark'};
+'Copia de seguridad':'Backup','Guardar copia':'Save backup','Restaurar':'Restore','Última copia: {0}':'Last backup: {0}',
+'Aún no has hecho una copia. Haz una ahora para proteger tus datos.':"You haven't made a backup yet. Make one now to protect your data.",
+'Se guarda un archivo en la carpeta Descargas de tu teléfono. Para restaurar, elige ese archivo (.json). Si eliges un CSV exportado, sus movimientos se agregan al proyecto actual.':"A file is saved in your phone's Downloads folder. To restore, choose that (.json) file. If you choose an exported CSV, its transactions are added to the current project.",
+'Importar {0} movimientos del CSV a {1}? Se agregarán a los que ya tienes.':'Import {0} transactions from the CSV into {1}? They will be added to the ones you already have.','Importados {0} movimientos.':'{0} transactions imported.',
+'No se pudo importar. Revisa que sea un CSV exportado por AllExpens.':'Could not import. Make sure it is a CSV exported by AllExpens.','Tema':'Theme','Idioma':'Language','Claro':'Light','Oscuro':'Dark'};
 const t=(s,...a)=>{let r=lang==='en'&&EN[s]||s;a.forEach((v,i)=>{r=r.replace('{'+i+'}',()=>v)});return r};
 const SN=[],PH=[];
 {const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(k&&EN[k])SN.push([n,k,n.nodeValue.match(/^\s*/)[0],n.nodeValue.match(/\s*$/)[0]])}
@@ -167,8 +174,8 @@ function deleteProject(){if(projects.length<2){alert(t('Debe quedar al menos un 
  delete mset[cur];saveMS();projects=projects.filter(p=>p.id!==cur);delete data[cur];saveList();setProject(projects[0].id)}
 function backup(){const out={app:'AllExpens',version:1,exported:new Date().toISOString(),projects:projects.map(p=>({id:p.id,name:p.name,rows:data[p.id]}))};
  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.href=u;a.download='allexpens-copia-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
- $('notice').textContent=t('Copia descargada. Revisa tu carpeta Descargas.')}
-function restore(file){const r=new FileReader();r.onload=()=>{try{
+ try{localStorage.setItem('saldo_last_backup',today())}catch(e){}bkInfo();$('notice').textContent=t('Copia descargada. Revisa tu carpeta Descargas.')}
+function restore(file){const r=new FileReader();r.onload=()=>{if(/\.csv$/i.test(file.name)||String(r.result).trim()[0]!=='{')return importCSV(String(r.result));try{
   const b=JSON.parse(r.result);if(!b||b.app!=='AllExpens'||!Array.isArray(b.projects))throw 0;
   const ok=x=>x&&(x.type==='income'||x.type==='expense')&&Number.isFinite(x.amount)&&x.amount>0&&Number.isFinite(x.id)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date);
   const list=b.projects.filter(p=>p&&Number.isFinite(p.id)&&typeof p.name==='string'&&Array.isArray(p.rows)).map(p=>({id:p.id,name:p.name.slice(0,30)||'Proyecto',rows:p.rows.filter(ok).map(x=>({id:x.id,type:x.type,amount:x.amount,description:String(x.description||'').slice(0,70),date:x.date}))}));
@@ -182,13 +189,28 @@ function restore(file){const r=new FileReader();r.onload=()=>{try{
   saveList();setProject(projects[0].id);alert(t('Copia restaurada: {0} proyectos y {1} movimientos.',list.length,n))
  }catch(e){alert(t('No se pudo restaurar. Revisa que sea un archivo de copia de AllExpens.'))}};
  r.readAsText(file)}
+function bkInfo(){const d=localStorage.getItem('saldo_last_backup');$('bkInfo').textContent=d?t('Última copia: {0}',d):t('Aún no has hecho una copia. Haz una ahora para proteger tus datos.');$('bkInfo').style.color=d?'':'var(--red)'}
+function importCSV(txt){try{
+ txt=txt.replace(/^\ufeff/,'');const rows=[];let row=[],c2='',q=false;
+ for(let i=0;i<txt.length;i++){const c=txt[i];
+  if(q){if(c==='"'){if(txt[i+1]==='"'){c2+='"';i++}else q=false}else c2+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(c2);c2=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(c2);c2='';rows.push(row);row=[]}else c2+=c}
+ if(c2||row.length){row.push(c2);rows.push(row)}
+ const list=[];
+ rows.slice(1).forEach((r,i)=>{if(r.length<4)return;const ty=r[1].trim().toLowerCase(),am=Number(r[3]),dt=r[0].trim(),type=['ingreso','income'].includes(ty)?'income':['egreso','expense'].includes(ty)?'expense':null;
+  if(type&&Number.isFinite(am)&&am>0&&/^\d{4}-\d{2}-\d{2}$/.test(dt))list.push({id:Date.now()+i+Math.random(),type,amount:Math.round(am*100)/100,description:r[2].slice(0,70),date:dt})});
+ if(!list.length)throw 0;
+ if(!confirm(t('Importar {0} movimientos del CSV a {1}? Se agregarán a los que ya tienes.',list.length,P().name)))return;
+ data[cur]=data[cur].concat(list);save();render();alert(t('Importados {0} movimientos.',list.length))
+}catch(e){alert(t('No se pudo importar. Revisa que sea un CSV exportado por AllExpens.'))}}
 function save(){try{localStorage.setItem(P().key,JSON.stringify(data[cur]));$('notice').textContent=t('Cambios guardados en este dispositivo.')}catch(e){$('notice').textContent=t('No se pudo guardar. Exporta una copia.')}}
 function render(){
  const rows=data[cur];
  let inc=rows.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),out=rows.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
  $('pname').textContent=P().name;renderTabs();
  $('balance').textContent=money(inc-out);$('income').textContent=money(inc);$('expense').textContent=money(out);$('count').textContent=t('{0} registros',rows.length);
- meter();$('entries').replaceChildren();$('empty').hidden=rows.length>0;
+ meter();bkInfo();$('entries').replaceChildren();$('empty').hidden=rows.length>0;
  const sorted=[...rows].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id),shown=expanded?sorted:sorted.slice(0,4);
  $('more').style.display=sorted.length>4?'block':'none';$('more').textContent=expanded?t('Ver menos'):t('Ver más ({0})',sorted.length-4);
  shown.forEach(x=>{
@@ -222,7 +244,7 @@ $('movementForm').onsubmit=e=>{e.preventDefault();let amount=Number($('amountInp
  if(editing)Object.assign(editing,v);else data[cur].push({id:Date.now()+Math.random(),...v});
  closeForm();save();render()};
 $('clear').onclick=()=>{if(data[cur].length&&confirm(t('¿Borrar todos los movimientos de {0}? No se puede deshacer.',P().name))){data[cur]=[];closeForm();save();render()}};
-$('export').onclick=()=>{let data2=[[t('Fecha'),t('Tipo'),t('Concepto'),t('Cantidad')],...data[cur].map(x=>[x.date,t(x.type==='income'?'Ingreso':'Egreso'),x.description,x.amount])];let csv=data2.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='allexpens-'+P().name.replace(/[^\w-]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(u)};
+$('export').onclick=()=>{closeMenus();let data2=[[t('Fecha'),t('Tipo'),t('Concepto'),t('Cantidad')],...data[cur].map(x=>[x.date,t(x.type==='income'?'Ingreso':'Egreso'),x.description,x.amount])];let csv=data2.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='allexpens-'+P().name.replace(/[^\w-]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(u)};
 // Tema claro / oscuro / automático
 const themeKey='saldo_theme_preference',systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
 let themeMode=localStorage.getItem(themeKey)||'auto';
