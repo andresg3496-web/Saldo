@@ -1,4 +1,4 @@
-const CACHE = 'saldo-cache-v15';
+const CACHE = 'saldo-cache-v16';
 
 const FILES = [
   './',
