@@ -55,11 +55,6 @@ h2{font-size:18px;margin:0 0 10px}
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-weight:700;overflow-wrap:anywhere" id="pname"></div><div class="tools" style="margin:0"><button id="rename" type="button">Renombrar</button><button id="delProject" type="button">Eliminar proyecto</button></div></div><div class="muted" style="font-size:13px">Dinero disponible</div><div class="balance" id="balance">$0.00</div>
 <div class="metrics"><div><div class="muted" style="font-size:13px">↗ Ingresos</div><div class="metric green" id="income">$0.00</div></div><div><div class="muted" style="font-size:13px">↘ Egresos</div><div class="metric red" id="expense">$0.00</div></div></div>
 </section>
-<section class="card">
-<div class="seg" id="seg"><button type="button" data-p="day">Hoy</button><button type="button" data-p="week">Semana</button><button type="button" data-p="month">Mes</button></div>
-<div class="bar"><i id="barFill"></i></div>
-<div id="meterLvl" style="font-weight:800;font-size:12px;letter-spacing:1px"></div><div id="meterText" style="font-weight:700;margin:3px 0"></div><div class="muted" id="meterSub" style="font-size:13px"></div>
-</section>
 <div class="actions"><button class="action" id="incomeBtn">＋ Ingreso</button><button class="action out" id="expenseBtn">－ Egreso</button></div>
 <section class="card" id="formCard" hidden>
 <h2 id="formTitle">Añadir movimiento</h2>
@@ -73,6 +68,11 @@ h2{font-size:18px;margin:0 0 10px}
 </form>
 </section>
 <section class="card"><h2>Movimientos <span class="muted" style="font-size:12px;font-weight:400" id="count">0 registros</span></h2><div id="entries"></div><button class="link" id="more" type="button"></button><div class="empty" id="empty">📒<br><strong style="color:var(--text)">Todavía no hay movimientos</strong><br>Registra tu primer ingreso o egreso.</div></section>
+<section class="card">
+<div class="seg" id="seg"><button type="button" data-p="day">Hoy</button><button type="button" data-p="week">Semana</button><button type="button" data-p="month">Mes</button></div>
+<div class="bar"><i id="barFill"></i></div>
+<div id="meterLvl" style="font-weight:800;font-size:12px;letter-spacing:1px"></div><div id="meterText" style="font-weight:700;margin:3px 0"></div><div class="muted" id="meterSub" style="font-size:13px"></div>
+</section>
 <div class="footer"><button class="link" id="export">Exportar CSV</button><button class="link" id="clear">Borrar historial</button></div>
 <div id="notice">Tus datos se guardan en este dispositivo, separados por proyecto.</div>
 </main>
